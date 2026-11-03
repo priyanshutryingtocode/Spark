@@ -68,7 +68,7 @@ function makeMeta(overrides: Partial<Meta> = {}): Meta {
     // carries the embedding metadata as well, but the type does not, so naming
     // them in an override is a type error rather than a wider fixture.
     index: { status: "ready", count: 500 },
-    ranking: { model: "gemini-2.5-flash-lite", fit_levels: ["strong", "partial", "weak", "unknown"] },
+    ranking: { model: "gemini-3.5-flash-lite", fit_levels: ["strong", "partial", "weak", "unknown"] },
     ...overrides,
   } as Meta;
 }

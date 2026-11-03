@@ -1,4 +1,6 @@
-import type { CreatorSnapshot, CorpusKind, DatasetMode, MatchRating, ProspectSnapshot, RankedEntry } from "../types";
+import { useState } from "react";
+import type { CreatorSnapshot, CorpusKind, DatasetMode, MatchRating, ProspectSnapshot, RankedEntry, RunCandidateAction } from "../types";
+import type { MatchFeedbackReason } from "../types";
 import { CandidateAvatar, GroundingList, formatCount } from "./resultShared";
 import { MoreLikeThis } from "./MoreLikeThis";
 
@@ -16,6 +18,12 @@ const sourceLabel = {
   fallback: "Retrieval fallback",
 } as const;
 
+const feedbackReasons: Record<MatchFeedbackReason, string> = {
+  wrong_industry: "Wrong industry",
+  too_large: "Too big",
+  off_brand: "Off-brand",
+};
+
 export function MatchDetailsPanel({
   kind,
   dataset = "synthetic",
@@ -25,8 +33,14 @@ export function MatchDetailsPanel({
   saving = false,
   saveError,
   onSave,
+  controlAction,
+  controlSaving = false,
+  controlError,
+  onControl,
   feedbackRating,
+  feedbackReason,
   feedbackSaving = false,
+  feedbackLoading = false,
   feedbackError,
   onFeedback,
   titleId = "match-details-title",
@@ -39,12 +53,19 @@ export function MatchDetailsPanel({
   saving?: boolean;
   saveError?: string | null;
   onSave?: () => void;
+  controlAction?: RunCandidateAction | null;
+  controlSaving?: boolean;
+  controlError?: string | null;
+  onControl?: (action: RunCandidateAction | "none") => void;
   feedbackRating?: MatchRating | null;
+  feedbackReason?: string;
   feedbackSaving?: boolean;
+  feedbackLoading?: boolean;
   feedbackError?: string | null;
-  onFeedback?: (rating: MatchRating) => void;
+  onFeedback?: (rating: MatchRating, reason?: MatchFeedbackReason) => void;
   titleId?: string;
 }) {
+  const [choosingReason, setChoosingReason] = useState(false);
   const title = kind === "creator"
     ? (candidate as CreatorSnapshot).name || (candidate as CreatorSnapshot).handle
     : (candidate as ProspectSnapshot).name;
@@ -85,6 +106,22 @@ export function MatchDetailsPanel({
         </div>
       )}
 
+      {onControl && (
+        <section className="match-carryover" aria-label="Refine next search">
+          <span>Next search</span>
+          <div>
+            <button className="btn btn-secondary" type="button" aria-pressed={controlAction === "pinned"} disabled={controlSaving} onClick={() => onControl(controlAction === "pinned" ? "none" : "pinned")}>
+              {controlSaving ? "Saving..." : controlAction === "pinned" ? "Pinned for next search" : "Pin for next search"}
+            </button>
+            <button className="btn btn-secondary" type="button" aria-pressed={controlAction === "excluded"} disabled={controlSaving} onClick={() => onControl(controlAction === "excluded" ? "none" : "excluded")}>
+              {controlAction === "excluded" ? "Excluded next time" : "Exclude next time"}
+            </button>
+          </div>
+          <small>Pinned matches stay in the next shortlist; excluded matches are removed.</small>
+          {controlError && <small role="alert">{controlError}</small>}
+        </section>
+      )}
+
       {onFeedback && (
         <section className="match-feedback" aria-label="Match feedback">
           <span>Was this a useful match?</span>
@@ -93,8 +130,8 @@ export function MatchDetailsPanel({
               className="btn btn-secondary"
               type="button"
               aria-pressed={feedbackRating === "positive"}
-              disabled={feedbackSaving}
-              onClick={() => onFeedback("positive")}
+              disabled={feedbackSaving || feedbackLoading}
+              onClick={() => { setChoosingReason(false); onFeedback("positive"); }}
             >
               Good fit
             </button>
@@ -102,13 +139,41 @@ export function MatchDetailsPanel({
               className="btn btn-secondary"
               type="button"
               aria-pressed={feedbackRating === "negative"}
-              disabled={feedbackSaving}
-              onClick={() => onFeedback("negative")}
+              disabled={feedbackSaving || feedbackLoading}
+              onClick={() => setChoosingReason(true)}
             >
               Poor fit
             </button>
           </div>
-          {feedbackRating && <small role="status">Thanks, your feedback is recorded.</small>}
+          {feedbackLoading && <small role="status">Loading your feedback...</small>}
+          {choosingReason && (
+            <div className="match-feedback-reasons" role="group" aria-label="Why was this a poor fit?">
+              <span>Why was this a poor fit?</span>
+              {Object.entries(feedbackReasons).map(([reason, label]) => (
+                <button
+                  className="btn btn-ghost"
+                  type="button"
+                  key={reason}
+                  aria-pressed={feedbackRating === "negative" && feedbackReason === reason}
+                  disabled={feedbackSaving}
+                  onClick={() => { onFeedback("negative", reason as MatchFeedbackReason); setChoosingReason(false); }}
+                >
+                  {label}
+                </button>
+              ))}
+              <button className="btn btn-ghost" type="button" onClick={() => setChoosingReason(false)}>Cancel</button>
+            </div>
+          )}
+          {!choosingReason && feedbackRating && (
+            <small role="status">
+              Feedback recorded{feedbackRating === "negative" && feedbackReason
+                ? ` · ${feedbackReasons[feedbackReason as MatchFeedbackReason] ?? feedbackReason}`
+                : ""}.
+            </small>
+          )}
+          {feedbackRating === "negative" && !choosingReason && (
+            <button className="btn btn-ghost match-feedback-change" type="button" onClick={() => setChoosingReason(true)}>Change reason</button>
+          )}
           {feedbackError && <small role="alert">{feedbackError}</small>}
         </section>
       )}

@@ -88,10 +88,23 @@ export function GroundingList({ grounding, kind }: { grounding: Grounding[]; kin
         <li key={`${claim.field}:${claim.quote}`}>
           <span className="grounding-field">{labels[claim.field] ?? claim.field}</span>
           <span className="grounding-quote">{claim.quote}</span>
+          {safeHttpUrl(claim.source_url) && (
+            <a href={safeHttpUrl(claim.source_url) ?? undefined} target="_blank" rel="noreferrer">Source</a>
+          )}
         </li>
       ))}
     </ul>
   );
+}
+
+export function safeHttpUrl(value?: string | null): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
 }
 
 export function ResultRank({ rank }: { rank: number }) {

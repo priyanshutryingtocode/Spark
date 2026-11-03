@@ -20,6 +20,9 @@ from .schemas.models import (
     RunListItem,
     RunSummary,
     SavedMatchResponse,
+    SavedListResponse,
+    SavedListDetailResponse,
+    SavedListEntryResponse,
     Warning,
 )
 
@@ -45,7 +48,7 @@ def brief_to_payload(brief: Brief) -> dict:
 
 
 def creator_to_snapshot(influencer: Influencer) -> dict:
-    return CreatorSnapshot(
+    snapshot = CreatorSnapshot(
         id=influencer.id,
         creator_key=creator_key(influencer),
         handle=influencer.handle,
@@ -76,6 +79,7 @@ def creator_to_snapshot(influencer: Influencer) -> dict:
         growth_trend=influencer.growth_trend,
         audience_top_countries=influencer.audience_top_countries,
     ).model_dump(mode="json")
+    return snapshot
 
 
 def prospect_to_snapshot(prospect) -> dict:
@@ -85,7 +89,7 @@ def prospect_to_snapshot(prospect) -> dict:
     wrong for a company and renaming it touches ~10 call sites including CSV,
     so the debt is recorded rather than paid here; Phase 6 owns the rename.
     """
-    return ProspectSnapshot(
+    snapshot = ProspectSnapshot(
         id=prospect.id,
         creator_key=prospect_key(prospect),
         name=prospect.name,
@@ -109,6 +113,7 @@ def prospect_to_snapshot(prospect) -> dict:
         hiring_intensity=prospect.hiring_intensity,
         top_markets=prospect.top_markets,
     ).model_dump(mode="json")
+    return snapshot
 
 
 def ranked_to_snapshot(
@@ -349,6 +354,24 @@ def saved_match_response(record: dict) -> dict:
         created_at=record["created_at"],
         updated_at=record["updated_at"],
     ).model_dump(mode="json")
+
+
+def saved_list_response(record: dict) -> dict:
+    return SavedListResponse(**record).model_dump(mode="json")
+
+
+def saved_list_detail_response(record: dict, entries: list[dict]) -> dict:
+    items = []
+    for entry in entries:
+        items.append(SavedListEntryResponse(
+            saved_id=entry["saved_id"],
+            status=entry["status"],
+            note=entry["note"],
+            created_at=entry["created_at"],
+            updated_at=entry["updated_at"],
+            match=saved_match_response(entry["match"]),
+        ))
+    return SavedListDetailResponse(**record, items=items).model_dump(mode="json")
 
 
 def summarize_record(record: dict, corpus: Corpus = CREATORS) -> dict:

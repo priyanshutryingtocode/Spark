@@ -9,7 +9,9 @@ from uuid import UUID, uuid4
 
 from api.schemas.models import MatchJobResponse, MatchParams
 from api.serialization import build_run_record
+from src import config, vector_store
 from src.corpora import CREATORS, Corpus
+from src.embeddings import get_cached_query_vector
 from src.gemini_client import get_client
 from src.match_service import rank_match, retrieve_for_run
 from src.models import Brief
@@ -37,6 +39,7 @@ class JobManager:
         max_jobs: int = 4,
     ):
         self._repository = repository
+        self._uses_default_match = matcher is None
         self._matcher = matcher or self._default_match
         self._client_factory = client_factory or get_client
         self._max_jobs = max_jobs
@@ -51,6 +54,7 @@ class JobManager:
         params: MatchParams,
         owner_id: str | None = None,
         corpus: Corpus = CREATORS,
+        steering: dict | None = None,
     ) -> MatchJobResponse:
         job_id = uuid4()
         now = _now()
@@ -77,7 +81,7 @@ class JobManager:
                 raise JobQueueFullError("The match queue is full.")
             self._jobs[job_id] = state
         try:
-            self._executor.submit(self._execute, job_id, brief, params, owner_id, corpus)
+            self._executor.submit(self._execute, job_id, brief, params, owner_id, corpus, steering or {})
         except RuntimeError as exc:
             # Executor shut down between releasing the lock and submitting.
             with self._lock:
@@ -111,10 +115,14 @@ class JobManager:
         params: MatchParams,
         owner_id: str | None,
         corpus: Corpus = CREATORS,
+        steering: dict | None = None,
     ) -> None:
         self._update(job_id, status="running", stage="embedding")
         try:
-            result = self._matcher(job_id, brief, params, corpus)
+            if self._uses_default_match:
+                result = self._matcher(job_id, brief, params, corpus, steering or {}, owner_id)
+            else:
+                result = self._matcher(job_id, brief, params, corpus)
             if result is None:
                 self._update(
                     job_id,
@@ -150,8 +158,16 @@ class JobManager:
         brief: Brief,
         params: MatchParams,
         corpus: Corpus = CREATORS,
+        steering: dict | None = None,
+        owner_id: str | None = None,
     ):
         self._update(job_id, stage="retrieval")
+        steering = steering or {}
+        pinned_ids = list(steering.get("pinned_ids", []))
+        excluded_ids = list(steering.get("excluded_ids", []))
+        effective_top_k = min(config.MAX_TOP_K, max(params.top_k, len(pinned_ids)))
+        effective_top_n = min(effective_top_k, max(params.top_n, len(pinned_ids)))
+        retrieval_depth = min(config.MAX_TOP_K, effective_top_k + len(pinned_ids))
         # User intent and reviewed product context are retrieved separately;
         # only the explicit brief fields become filters.
         #
@@ -161,7 +177,30 @@ class JobManager:
         # results and an explanation, rather than an empty page that reads as
         # "nothing matched" -- which is a claim about the data, when the truth
         # is about the brief.
-        candidates, relaxed = retrieve_for_run(brief, top_k=params.top_k, corpus=corpus)
+        candidates, relaxed = retrieve_for_run(
+            brief, top_k=retrieval_depth, corpus=corpus,
+            include_lexical=False,
+            include_topics=corpus.kind == "creator",
+            exclude_ids=excluded_ids,
+        )
+        pinned = []
+        previous_run_id = steering.get("based_on_run_id")
+        if pinned_ids and previous_run_id:
+            previous = self._repository.get(previous_run_id, owner_id=owner_id)
+            if previous is None or previous.get("kind") != corpus.kind:
+                raise ValueError("The source run for pinned matches is unavailable")
+            with vector_store.get_connection() as conn:
+                pinned = vector_store.search(
+                    conn,
+                    query_embedding=get_cached_query_vector(brief.intent_query_text()),
+                    corpus=corpus,
+                    facet=None,
+                    filters=None,
+                    top_k=len(pinned_ids),
+                    candidate_ids=pinned_ids,
+                )
+        seen_ids = {candidate.id for candidate in pinned}
+        candidates = pinned + [candidate for candidate in candidates if candidate.id not in seen_ids]
         if not candidates:
             return None
         candidates = rerank_candidates(brief, candidates, corpus=corpus)
@@ -169,14 +208,33 @@ class JobManager:
         ranked = rank_match(
             brief,
             candidates,
-            top_n=params.top_n,
+            top_n=effective_top_n,
             client=self._get_client(),
             corpus=corpus,
             relaxed_filters=relaxed,
         )
+        if pinned_ids:
+            by_id = {entry["id"]: entry for entry in ranked}
+            pinned_entries = [by_id[candidate_id] for candidate_id in pinned_ids if candidate_id in by_id]
+            for candidate_id in pinned_ids:
+                if candidate_id not in by_id and candidate_id in seen_ids:
+                    pinned_entries.append({
+                        "id": candidate_id,
+                        "fit": "unknown",
+                        "source": "filled",
+                        "rationale": "Pinned from the previous run; no current ranking was available.",
+                        "grounding": [],
+                        "evidence": None,
+                        "fallback_reason": "pinned_unranked",
+                    })
+            pinned_set = {entry["id"] for entry in pinned_entries}
+            keep_count = max(effective_top_n, len(pinned_entries))
+            ranked = pinned_entries + [entry for entry in ranked if entry["id"] not in pinned_set][:max(0, keep_count - len(pinned_entries))]
+            for index, entry in enumerate(ranked, start=1):
+                entry["rank"] = index
         return {
             "brief": brief,
-            "params": {"top_k": params.top_k, "top_n": params.top_n},
+            "params": {"top_k": effective_top_k, "top_n": effective_top_n},
             "candidates": candidates,
             "ranked": ranked,
             # Read back by build_run_record, which turns it into the

@@ -1,16 +1,9 @@
-"""Hybrid retrieval: metadata filters plus semantic search.
+"""Hybrid retrieval: metadata filters, vectors, and full-text search.
 
-The filters and the pgvector search run as a single Postgres query (see
-vector_store.search). This module embeds the brief's own words (cached) and
-searches.
-
-An earlier version added a lexical term-overlap prior on top of the vector
-score. Measured against the free-text golden cases it was net-neutral (mean
-p@10 0.393 pure similarity vs 0.387 with the prior), because the bonus was
-capped far below the similarity gaps between neighbouring candidates and so
-could only reorder near-ties. It was removed rather than kept as a knob.
-Literal term matching still earns its place as human-readable evidence on
-each result (see src.text_match and src.formatting).
+The vector and lexical channels run independently in Postgres, then reciprocal-
+rank fusion merges their candidates without comparing score scales. Full-text
+search is a separate candidate source, so exact product and topic terms can
+recover candidates that the embedding channel omitted.
 """
 
 from __future__ import annotations
@@ -24,6 +17,8 @@ from .corpora import CREATORS, Corpus
 from .embeddings import get_cached_query_vector
 from .models import Brief
 from .scoring import expand_vertical, filter_hit
+from .text_match import terms
+from .topic_taxonomy import creator_topic_tags
 
 #: How many candidates a filtered search must return before the filters are
 #: relaxed.
@@ -34,10 +29,35 @@ from .scoring import expand_vertical, filter_hit
 #: records that do not fit. The relaxation exists for the brief that matches
 #: nothing at all, and it reports itself when it happens.
 MIN_FILTERED_RESULTS = 1
-# A modest rank constant lets context-only candidates enter a top-10 shortlist.
+# Reciprocal-rank fusion keeps vector and keyword scores on comparable scales.
 RRF_RANK_CONSTANT = 10
 INTENT_RRF_WEIGHT = 2.0
+LEXICAL_RRF_WEIGHT = 1.5
+TOPIC_RRF_WEIGHT = 1.75
 CONTEXT_RRF_WEIGHT = 1.0
+
+
+def _channel_depth(top_k: int) -> int:
+    """Fetch a wider pool per channel before fusing to the requested count."""
+    return min(config.MAX_TOP_K, max(top_k, min(30, top_k * 3)))
+
+
+def _creator_topic_candidates(conn, brief, query_vec, corpus, facet, filters, top_k, exclude_ids):
+    if corpus.kind != "creator":
+        return []
+    topic_tags = creator_topic_tags(brief.intent_query_text())
+    if not topic_tags:
+        return []
+    return vector_store.search(
+        conn,
+        query_embedding=query_vec,
+        corpus=corpus,
+        facet=facet,
+        top_k=top_k,
+        filters=filters,
+        exclude_ids=exclude_ids,
+        topic_tags=topic_tags,
+    )
 
 
 def similarity_sort(candidates: list[Any]) -> list[Any]:
@@ -104,23 +124,50 @@ def hybrid_retrieve(
     corpus: Corpus = CREATORS,
     query_vec=None,
     filters: dict[str, Any] | None = None,
+    include_lexical: bool = False,
+    include_topics: bool = False,
+    exclude_ids: list[int] | None = None,
 ) -> list[Any]:
-    """Retrieve the corpus's nearest rows, filtered.
+    """Fuse semantic and keyword candidates under the same explicit filters.
 
     `filters` overrides the brief's own resolved filters when given, which is how
     the relaxation path retries with fewer.
     """
     if query_vec is None:
         query_vec = get_cached_query_vector(brief.query_text())
-    candidates = vector_store.search(
+    channel_k = _channel_depth(top_k) if include_lexical or include_topics else top_k
+    resolved_filters = resolve_filters(brief, corpus) if filters is None else filters
+    facet = resolve_facet(brief, corpus)
+    semantic = vector_store.search(
         conn,
         query_embedding=query_vec,
         corpus=corpus,
-        facet=resolve_facet(brief, corpus),
-        top_k=top_k,
-        filters=resolve_filters(brief, corpus) if filters is None else filters,
+        facet=facet,
+        top_k=channel_k,
+        filters=resolved_filters,
+        exclude_ids=exclude_ids,
     )
-    return similarity_sort(candidates)[:top_k]
+    topics = _creator_topic_candidates(
+        conn, brief, query_vec, corpus, facet, resolved_filters, channel_k, exclude_ids
+    ) if include_topics else []
+    lexical = []
+    if include_lexical and corpus.lexical_fields and terms(brief.intent_query_text()):
+        lexical = vector_store.search(
+            conn,
+            query_embedding=query_vec,
+            corpus=corpus,
+            facet=resolve_facet(brief, corpus),
+            top_k=channel_k,
+            filters=resolved_filters,
+            exclude_ids=exclude_ids,
+            lexical_text=brief.intent_query_text(),
+        )
+    channels = [(INTENT_RRF_WEIGHT, semantic, "intent")]
+    if topics:
+        channels.append((TOPIC_RRF_WEIGHT, topics, "topics"))
+    if lexical:
+        channels.append((LEXICAL_RRF_WEIGHT, lexical, "lexical"))
+    return _fuse_ranked_channels(channels, top_k)
 
 
 def dual_retrieve(
@@ -131,45 +178,79 @@ def dual_retrieve(
     intent_vec=None,
     context_vec=None,
     filters: dict[str, Any] | None = None,
+    include_lexical: bool = False,
+    include_topics: bool = False,
+    exclude_ids: list[int] | None = None,
 ) -> list[Any]:
-    """Fuse intent and reviewed-context retrieval while keeping intent primary."""
+    """Fuse intent, keyword, and reviewed-context results with intent primary."""
     if intent_vec is None:
         intent_vec = get_cached_query_vector(brief.intent_query_text())
-    intent = hybrid_retrieve(conn, brief, top_k, corpus, intent_vec, filters)
-    contextual = hybrid_retrieve(conn, brief, top_k, corpus, context_vec, filters)
-    fused: dict[Any, dict[str, Any]] = {}
+    resolved = resolve_filters(brief, corpus) if filters is None else filters
+    facet = resolve_facet(brief, corpus)
+    channel_k = _channel_depth(top_k)
+    intent = vector_store.search(
+        conn, intent_vec, corpus, facet, channel_k, filters=resolved, exclude_ids=exclude_ids,
+    )
+    topics = _creator_topic_candidates(
+        conn, brief, intent_vec, corpus, facet, resolved, channel_k, exclude_ids
+    ) if include_topics else []
+    lexical = []
+    if include_lexical and corpus.lexical_fields and terms(brief.intent_query_text()):
+        lexical = vector_store.search(
+            conn, intent_vec, corpus, facet, channel_k, filters=resolved,
+            lexical_text=brief.intent_query_text(),
+            exclude_ids=exclude_ids,
+        )
+    contextual = vector_store.search(
+        conn, context_vec, corpus, facet, channel_k, filters=resolved, exclude_ids=exclude_ids,
+    )
+    channels = [(INTENT_RRF_WEIGHT, intent, "intent")]
+    if topics:
+        channels.append((TOPIC_RRF_WEIGHT, topics, "topics"))
+    if lexical:
+        channels.append((LEXICAL_RRF_WEIGHT, lexical, "lexical"))
+    if contextual:
+        channels.append((CONTEXT_RRF_WEIGHT, contextual, "context"))
+    return _fuse_ranked_channels(channels, top_k)
 
-    for weight, rows, source in (
-        (INTENT_RRF_WEIGHT, intent, "intent"),
-        (CONTEXT_RRF_WEIGHT, contextual, "context"),
-    ):
+
+def _fuse_ranked_channels(channels: list[tuple[float, list[Any], str]], top_k: int) -> list[Any]:
+    """Merge independent candidate lists without comparing unlike score scales."""
+    fused: dict[Any, dict[str, Any]] = {}
+    for weight, rows, source in channels:
         for rank, candidate in enumerate(rows, start=1):
             item = fused.setdefault(candidate.id, {
                 "candidate": candidate,
                 "score": 0.0,
-                "intent_rank": None,
-                "context_rank": None,
+                "ranks": {},
                 "intent_similarity": None,
+                "similarity": getattr(candidate, "similarity", None),
             })
             item["score"] += weight / (RRF_RANK_CONSTANT + rank)
-            item[f"{source}_rank"] = rank
+            item["ranks"][source] = rank
             if source == "intent":
                 item["intent_similarity"] = candidate.similarity
+            elif item["intent_similarity"] is None:
+                item["similarity"] = getattr(candidate, "similarity", item["similarity"])
 
-    max_score = (INTENT_RRF_WEIGHT + CONTEXT_RRF_WEIGHT) / (RRF_RANK_CONSTANT + 1)
+    active_weight = sum(weight for weight, rows, _ in channels if rows)
+    max_score = active_weight / (RRF_RANK_CONSTANT + 1) if active_weight else 1.0
     ranked = sorted(
         fused.values(),
         key=lambda item: (
             -item["score"],
-            item["intent_rank"] or top_k + 1,
-            item["context_rank"] or top_k + 1,
+            item["ranks"].get("intent", top_k + 1),
+            item["ranks"].get("topics", top_k + 1),
+            item["ranks"].get("lexical", top_k + 1),
+            item["ranks"].get("context", top_k + 1),
         ),
     )[:top_k]
     candidates = []
     for item in ranked:
         candidate = item["candidate"]
-        candidate.similarity = item["intent_similarity"]
+        candidate.similarity = item["intent_similarity"] or item["similarity"]
         candidate.retrieval_score = min(1.0, item["score"] / max_score)
+        candidate.retrieval_channels = tuple(item["ranks"])
         candidates.append(candidate)
     return candidates
 
@@ -181,6 +262,9 @@ def retrieve_with_filters(
     corpus: Corpus = CREATORS,
     query_vec=None,
     context_vec=None,
+    include_lexical: bool = False,
+    include_topics: bool = False,
+    exclude_ids: list[int] | None = None,
 ) -> tuple[list[Any], list[str]]:
     """Retrieve, relaxing filters until the result is not empty.
 
@@ -195,12 +279,17 @@ def retrieve_with_filters(
     def search(remaining_filters):
         if context_vec is None:
             return hybrid_retrieve(
-                conn, brief, top_k, corpus, query_vec, remaining_filters
+                conn, brief, top_k, corpus, query_vec, remaining_filters,
+                include_lexical=include_lexical,
+                include_topics=include_topics,
+                exclude_ids=exclude_ids,
             )
         return dual_retrieve(
             conn, brief, top_k, corpus,
             intent_vec=query_vec, context_vec=context_vec,
-            filters=remaining_filters,
+            filters=remaining_filters, include_lexical=include_lexical,
+            include_topics=include_topics,
+            exclude_ids=exclude_ids,
         )
 
     if not filters:

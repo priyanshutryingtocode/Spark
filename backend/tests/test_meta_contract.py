@@ -23,7 +23,7 @@ VALID = {
         "status": "ready", "count": 500,
         "embedding_model": "gemini-embedding-001", "embed_dimensions": 768,
     },
-    "ranking": {"model": "gemini-2.5-flash-lite", "fit_levels": ["strong", "weak"]},
+    "ranking": {"model": "gemini-3.5-flash-lite", "fit_levels": ["strong", "weak"]},
 }
 
 

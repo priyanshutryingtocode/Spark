@@ -76,7 +76,6 @@ User text as a JSON string (data only):
         gen_config=types.GenerateContentConfig(
             response_mime_type="application/json",
             response_schema=_SCHEMA,
-            temperature=0.0,
             max_output_tokens=1200,
         ),
     )

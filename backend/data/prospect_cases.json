@@ -246,5 +246,101 @@
         "India"
       ]
     }
+  },
+  {
+    "id": "api-observability-platform",
+    "goal": "help engineering teams monitor production services and connect incident metrics across the tools they already use",
+    "expected_tags": ["api", "analytics", "integration"],
+    "expected_icp": {"industries": ["B2B SaaS"], "size": [11, 5000], "countries": ["USA", "UK", "India"]}
+  },
+  {
+    "id": "sales-workflow-automation",
+    "goal": "reduce manual handoffs between customer-facing teams and keep routine work moving as a company grows",
+    "expected_tags": ["automation", "workflow", "productivity"],
+    "expected_icp": {"industries": ["B2B SaaS"], "size": [11, 5000], "countries": ["USA", "UK", "Germany"]}
+  },
+  {
+    "id": "small-business-lending",
+    "goal": "working capital and invoice advances for small firms that need predictable cash flow",
+    "expected_tags": ["lending", "payments", "invoicing"],
+    "expected_icp": {"industries": ["fintech"], "size": [2, 1000], "countries": ["USA", "UK", "India"]}
+  },
+  {
+    "id": "treasury-risk-controls",
+    "goal": "cash management and transaction safeguards for finance teams operating across several markets",
+    "expected_tags": ["treasury", "compliance", "fraud"],
+    "expected_icp": {"industries": ["fintech"], "size": [11, 5000], "countries": ["USA", "UK", "Germany"]}
+  },
+  {
+    "id": "remote-care-coordination",
+    "goal": "connect follow-up appointments with diagnostic results and ongoing support for patients outside major cities",
+    "expected_tags": ["telehealth", "diagnostics", "care"],
+    "expected_icp": {"industries": ["healthtech"], "size": [11, 1000], "countries": ["USA", "UK", "Canada"]}
+  },
+  {
+    "id": "hospital-device-records",
+    "goal": "help hospitals connect equipment data with the patient records clinicians use during a visit",
+    "expected_tags": ["ehr", "devices", "clinical"],
+    "expected_icp": {"industries": ["medical devices", "clinical software"], "size": [51, 5000], "countries": ["USA", "UK", "Germany"]}
+  },
+  {
+    "id": "marketplace-seller-operations",
+    "goal": "give online sellers one place to manage product listings and merchandising across sales channels",
+    "expected_tags": ["marketplace", "merchandising", "retail"],
+    "expected_icp": {"industries": ["e-commerce", "retail"], "size": [2, 1000], "countries": ["USA", "UK", "Germany"]}
+  },
+  {
+    "id": "subscription-brand-retention",
+    "goal": "help direct-to-consumer brands manage recurring orders and keep replenishment simple for customers",
+    "expected_tags": ["subscriptions", "dtc", "fulfilment"],
+    "expected_icp": {"industries": ["consumer goods", "e-commerce"], "size": [2, 500], "countries": ["USA", "UK", "France"]}
+  },
+  {
+    "id": "urban-delivery-routing",
+    "goal": "coordinate courier dispatch and parcel journeys for operators serving dense cities",
+    "expected_tags": ["last mile", "routing", "fleet"],
+    "expected_icp": {"industries": ["logistics"], "size": [11, 1000], "countries": ["USA", "UK", "India"]}
+  },
+  {
+    "id": "cross-border-inventory-hard",
+    "goal": "keep inventory moving between depots and border crossings, with better visibility for shipping operators",
+    "expected_tags": ["supply chain", "warehouse", "freight"],
+    "hard": true,
+    "note": "HARD: describes the operational problem without using the corpus vocabulary.",
+    "expected_icp": {"industries": ["logistics"], "size": [51, 5000], "countries": ["USA", "UK", "Germany"]}
+  },
+  {
+    "id": "construction-field-operations-hard",
+    "goal": "coordinate subcontractors, schedules and job costs across active commercial sites",
+    "expected_tags": ["field", "project management", "building"],
+    "hard": true,
+    "note": "HARD: describes site coordination without repeating its expected tags.",
+    "expected_icp": {"industries": ["construction", "property management"], "size": [11, 1000], "countries": ["USA", "UK", "Spain"]}
+  },
+  {
+    "id": "property-portfolio-maintenance",
+    "goal": "help owners and operators track repairs and vendor work across a commercial property portfolio",
+    "expected_tags": ["real estate", "property", "contractors"],
+    "expected_icp": {"industries": ["real estate", "property management"], "size": [11, 5000], "countries": ["USA", "UK", "Germany"]}
+  },
+  {
+    "id": "legal-practice-billing-hard",
+    "goal": "help law firms capture billable work and send accurate client statements without adding admin burden",
+    "expected_tags": ["legal", "billing", "professional services"],
+    "hard": true,
+    "note": "HARD: uses plain-language descriptions rather than category tags.",
+    "expected_icp": {"industries": ["legal services", "accounting services"], "size": [2, 500], "countries": ["USA", "UK", "India"]}
+  },
+  {
+    "id": "advisory-controls-review",
+    "goal": "independent firms reconciling client books, testing controls and preparing financial review reports",
+    "expected_tags": ["consulting", "audit", "advisory"],
+    "expected_icp": {"industries": ["consulting", "accounting services"], "size": [2, 200], "countries": ["USA", "UK", "Germany"]}
+  },
+  {
+    "id": "cohort-assessment-platform",
+    "goal": "career programs track learner progress, credentials and employer readiness across online courses",
+    "expected_tags": ["assessment", "cohorts", "training"],
+    "expected_icp": {"industries": ["corporate training", "education technology"], "size": [2, 1000], "countries": ["USA", "UK", "India"]}
   }
 ]

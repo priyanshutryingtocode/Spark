@@ -135,8 +135,40 @@ class MatchJobRequest(BaseModel):
     #: two panels -- and every stored run -- keeps working untouched.
     kind: CorpusKind = "creator"
     dataset: DatasetMode = config.DATASET_MODE
+    based_on_run_id: UUID | None = None
+    pinned_ids: list[int] = Field(default_factory=list, max_length=10)
+    excluded_ids: list[int] = Field(default_factory=list, max_length=50)
+
+    @model_validator(mode="after")
+    def validate_steering(self):
+        if len(set(self.pinned_ids)) != len(self.pinned_ids):
+            raise ValueError("pinned_ids must be unique")
+        if len(set(self.excluded_ids)) != len(self.excluded_ids):
+            raise ValueError("excluded_ids must be unique")
+        if set(self.pinned_ids) & set(self.excluded_ids):
+            raise ValueError("A match cannot be pinned and excluded at the same time")
+        if (self.pinned_ids or self.excluded_ids) and self.based_on_run_id is None:
+            raise ValueError("based_on_run_id is required for pinned or excluded matches")
+        return self
 
 
+class RunCandidateControlRequest(BaseModel):
+    run_id: UUID
+    candidate_id: int = Field(ge=0)
+    action: Literal["pinned", "excluded", "none"]
+
+
+class RunCandidateControlResponse(BaseModel):
+    run_id: UUID
+    candidate_id: int
+    kind: CorpusKind
+    action: Literal["pinned", "excluded"]
+    updated_at: datetime
+
+
+class RunCandidateControlListResponse(BaseModel):
+    run_id: UUID
+    items: list[RunCandidateControlResponse]
 class MatchJobResponse(BaseModel):
     job_id: UUID
     status: JobStatus
@@ -249,6 +281,7 @@ class Grounding(BaseModel):
 
     field: str
     quote: str
+    source_url: str | None = None
 
 
 class RankedEntry(BaseModel):
@@ -396,6 +429,60 @@ class SavedMatchUpdateRequest(BaseModel):
         return self
 
 
+class SavedListCreateRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    kind: CorpusKind
+
+    @model_validator(mode="after")
+    def validate_name(self):
+        self.name = self.name.strip()
+        if not self.name:
+            raise ValueError("List name cannot be blank.")
+        return self
+
+
+class SavedListEntryCreateRequest(BaseModel):
+    saved_id: UUID
+
+
+class SavedListEntryUpdateRequest(BaseModel):
+    status: Literal["shortlisted", "contacted", "replied", "passed"] | None = None
+    note: str | None = Field(default=None, max_length=2000)
+
+    @model_validator(mode="after")
+    def require_update(self):
+        if not ({"status", "note"} & self.model_fields_set):
+            raise ValueError("Provide a status or note to update.")
+        return self
+
+
+class SavedListEntryResponse(BaseModel):
+    saved_id: UUID
+    status: Literal["shortlisted", "contacted", "replied", "passed"]
+    note: str
+    created_at: datetime
+    updated_at: datetime
+    match: SavedMatchResponse
+
+
+class SavedListResponse(BaseModel):
+    list_id: UUID
+    kind: CorpusKind
+    dataset: DatasetMode | None = None
+    name: str
+    entry_count: int = 0
+    created_at: datetime
+    updated_at: datetime
+
+
+class SavedListListResponse(BaseModel):
+    items: list[SavedListResponse]
+
+
+class SavedListDetailResponse(SavedListResponse):
+    items: list[SavedListEntryResponse]
+
+
 class MatchFeedbackRequest(BaseModel):
     run_id: UUID
     candidate_id: int = Field(ge=0)
@@ -410,6 +497,11 @@ class MatchFeedbackResponse(BaseModel):
     rating: Literal["positive", "negative"]
     reason: str
     updated_at: datetime
+
+
+class MatchFeedbackListResponse(BaseModel):
+    run_id: UUID
+    items: list[MatchFeedbackResponse]
 
 
 class LookalikeRequest(BaseModel):
@@ -450,6 +542,9 @@ class ComparisonResponse(BaseModel):
     #: Renamed from `shared_creators`: a company is not a creator, and the field
     #: lists whatever both runs happened to surface.
     shared: list[CandidateReference] = Field(default_factory=list)
+    added: list[CandidateReference] = Field(default_factory=list)
+    removed: list[CandidateReference] = Field(default_factory=list)
+    rank_changes: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class MetaDefaults(BaseModel):

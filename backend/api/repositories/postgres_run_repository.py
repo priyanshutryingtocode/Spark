@@ -297,6 +297,87 @@ class PostgresRunRepository:
             "updated_at": row[5],
         }
 
+    def list_match_feedback(self, run_id, owner_id=None) -> list[dict] | None:
+        owner = _as_uuid(owner_id)
+        run_uuid = _as_uuid(run_id)
+        with self._connection_factory() as conn:
+            exists = conn.execute(
+                "SELECT 1 FROM match_runs WHERE id = %s AND owner_id IS NOT DISTINCT FROM %s",
+                (run_uuid, owner),
+            ).fetchone()
+            if not exists:
+                return None
+            rows = conn.execute(
+                """
+                SELECT run_id, candidate_id, kind, rating, reason, updated_at
+                FROM match_feedback
+                WHERE run_id = %s AND owner_id IS NOT DISTINCT FROM %s
+                ORDER BY candidate_id
+                """,
+                (run_uuid, owner),
+            ).fetchall()
+        return [
+            {
+                "run_id": row[0],
+                "candidate_id": row[1],
+                "kind": row[2],
+                "rating": row[3],
+                "reason": row[4],
+                "updated_at": row[5],
+            }
+            for row in rows
+        ]
+
+    def save_candidate_control(self, run_id, candidate_id: int, kind: str, action: str, owner_id=None):
+        owner = _as_uuid(owner_id)
+        with self._connection_factory() as conn:
+            if action == "none":
+                conn.execute(
+                    """
+                    DELETE FROM run_candidate_controls
+                    WHERE run_id = %s AND candidate_id = %s
+                      AND owner_id IS NOT DISTINCT FROM %s
+                    """,
+                    (_as_uuid(run_id), candidate_id, owner),
+                )
+                return None
+            row = conn.execute(
+                """
+                INSERT INTO run_candidate_controls
+                    (id, owner_id, run_id, candidate_id, kind, action)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (
+                    (COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'::UUID)),
+                    run_id, candidate_id
+                ) DO UPDATE SET kind = EXCLUDED.kind, action = EXCLUDED.action,
+                                updated_at = NOW()
+                RETURNING run_id, candidate_id, kind, action, updated_at
+                """,
+                (uuid4(), owner, _as_uuid(run_id), candidate_id, kind, action),
+            ).fetchone()
+        return _candidate_control_from_row(row) if row else None
+
+    def list_candidate_controls(self, run_id, owner_id=None) -> list[dict] | None:
+        owner = _as_uuid(owner_id)
+        run_uuid = _as_uuid(run_id)
+        with self._connection_factory() as conn:
+            exists = conn.execute(
+                "SELECT 1 FROM match_runs WHERE id = %s AND owner_id IS NOT DISTINCT FROM %s",
+                (run_uuid, owner),
+            ).fetchone()
+            if not exists:
+                return None
+            rows = conn.execute(
+                """
+                SELECT run_id, candidate_id, kind, action, updated_at
+                FROM run_candidate_controls
+                WHERE run_id = %s AND owner_id IS NOT DISTINCT FROM %s
+                ORDER BY candidate_id
+                """,
+                (run_uuid, owner),
+            ).fetchall()
+        return [_candidate_control_from_row(row) for row in rows]
+
     def delete_saved_match(self, saved_id: UUID, owner_id=None) -> bool:
         owner = _as_uuid(owner_id)
         with self._connection_factory() as conn:
@@ -308,6 +389,208 @@ class PostgresRunRepository:
                 """,
                 (saved_id, owner),
             ).fetchone()
+        return row is not None
+
+    def list_saved_lists(self, owner_id=None, kind: str | None = None) -> list[dict]:
+        owner = _as_uuid(owner_id)
+        conditions = ["saved_lists.owner_id IS NOT DISTINCT FROM %s"]
+        params: list[Any] = [owner]
+        if kind is not None:
+            conditions.append("saved_lists.kind = %s")
+            params.append(kind)
+        with self._connection_factory() as conn:
+            rows = conn.execute(
+                f"""
+                SELECT saved_lists.id, saved_lists.kind, saved_lists.name, saved_lists.dataset,
+                       COUNT(entries.saved_match_id), saved_lists.created_at,
+                       saved_lists.updated_at
+                FROM saved_lists
+                LEFT JOIN saved_list_entries AS entries ON entries.list_id = saved_lists.id
+                WHERE {' AND '.join(conditions)}
+                GROUP BY saved_lists.id
+                ORDER BY lower(saved_lists.name), saved_lists.created_at
+                """,
+                params,
+            ).fetchall()
+        return [_saved_list_from_row(row) for row in rows]
+
+    def create_saved_list(self, name: str, kind: str, owner_id=None) -> dict | None:
+        owner = _as_uuid(owner_id)
+        with self._connection_factory() as conn:
+            row = conn.execute(
+                """
+                INSERT INTO saved_lists (id, owner_id, kind, name)
+                VALUES (%s, %s, %s, %s)
+                ON CONFLICT DO NOTHING
+                RETURNING id, kind, name, dataset, 0, created_at, updated_at
+                """,
+                (uuid4(), owner, kind, name),
+            ).fetchone()
+        return _saved_list_from_row(row) if row else None
+
+    def get_saved_list(self, list_id, owner_id=None) -> dict | None:
+        owner = _as_uuid(owner_id)
+        with self._connection_factory() as conn:
+            row = conn.execute(
+                """
+                SELECT lists.id, lists.kind, lists.name, lists.dataset, COUNT(entries.saved_match_id),
+                       lists.created_at, lists.updated_at
+                FROM saved_lists AS lists
+                LEFT JOIN saved_list_entries AS entries ON entries.list_id = lists.id
+                WHERE lists.id = %s AND lists.owner_id IS NOT DISTINCT FROM %s
+                GROUP BY lists.id
+                """,
+                (_as_uuid(list_id), owner),
+            ).fetchone()
+        return _saved_list_from_row(row) if row else None
+
+    def delete_saved_list(self, list_id, owner_id=None) -> bool:
+        owner = _as_uuid(owner_id)
+        with self._connection_factory() as conn:
+            row = conn.execute(
+                """
+                DELETE FROM saved_lists
+                WHERE id = %s AND owner_id IS NOT DISTINCT FROM %s
+                RETURNING id
+                """,
+                (_as_uuid(list_id), owner),
+            ).fetchone()
+        return row is not None
+
+    def list_saved_list_entries(self, list_id, owner_id=None) -> list[dict] | None:
+        owner = _as_uuid(owner_id)
+        with self._connection_factory() as conn:
+            rows = conn.execute(
+                """
+                SELECT entries.status, entries.note, entries.created_at, entries.updated_at,
+                       saved.id, saved.run_id, saved.kind, saved.brief, saved.candidate,
+                       saved.ranked, saved.status, saved.note, saved.source_created_at,
+                       saved.created_at, saved.updated_at,
+                       COALESCE(source_run.summary->>'dataset', 'synthetic')
+                FROM saved_lists AS lists
+                JOIN saved_list_entries AS entries ON entries.list_id = lists.id
+                JOIN saved_matches AS saved ON saved.id = entries.saved_match_id
+                JOIN match_runs AS source_run ON source_run.id = saved.run_id
+                WHERE lists.id = %s AND lists.owner_id IS NOT DISTINCT FROM %s
+                ORDER BY entries.created_at, saved.id
+                """,
+                (_as_uuid(list_id), owner),
+            ).fetchall()
+            exists = conn.execute(
+                "SELECT 1 FROM saved_lists WHERE id = %s AND owner_id IS NOT DISTINCT FROM %s",
+                (_as_uuid(list_id), owner),
+            ).fetchone()
+        if not exists:
+            return None
+        return [_saved_list_entry_from_row(row) for row in rows]
+
+    def add_saved_list_entry(self, list_id, saved_id, owner_id=None) -> dict | None:
+        owner = _as_uuid(owner_id)
+        list_uuid, saved_uuid = _as_uuid(list_id), _as_uuid(saved_id)
+        with self._connection_factory() as conn:
+            source = conn.execute(
+                """
+                SELECT lists.dataset, COALESCE(source_run.summary->>'dataset', 'synthetic')
+                FROM saved_lists AS lists
+                JOIN saved_matches AS saved
+                  ON saved.id = %s AND saved.owner_id IS NOT DISTINCT FROM lists.owner_id
+                 AND saved.kind = lists.kind
+                JOIN match_runs AS source_run ON source_run.id = saved.run_id
+                WHERE lists.id = %s AND lists.owner_id IS NOT DISTINCT FROM %s
+                FOR UPDATE OF lists
+                """,
+                (saved_uuid, list_uuid, owner),
+            ).fetchone()
+            if source is None:
+                return None
+            if source[0] is not None and source[0] != source[1]:
+                return {"error": "SAVED_LIST_DATASET_MISMATCH"}
+            conn.execute(
+                "UPDATE saved_lists SET dataset = %s, updated_at = NOW() WHERE id = %s",
+                (source[1], list_uuid),
+            )
+            conn.execute(
+                """
+                INSERT INTO saved_list_entries (list_id, saved_match_id)
+                SELECT lists.id, saved.id
+                FROM saved_lists AS lists
+                JOIN saved_matches AS saved
+                  ON saved.id = %s AND saved.owner_id IS NOT DISTINCT FROM lists.owner_id
+                 AND saved.kind = lists.kind
+                JOIN match_runs AS source_run ON source_run.id = saved.run_id
+                WHERE lists.id = %s AND lists.owner_id IS NOT DISTINCT FROM %s
+                  AND lists.dataset = COALESCE(source_run.summary->>'dataset', 'synthetic')
+                ON CONFLICT (list_id, saved_match_id) DO NOTHING
+                """,
+                (saved_uuid, list_uuid, owner),
+            )
+            row = conn.execute(
+                """
+                SELECT entries.status, entries.note, entries.created_at, entries.updated_at,
+                       saved.id, saved.run_id, saved.kind, saved.brief, saved.candidate,
+                       saved.ranked, saved.status, saved.note, saved.source_created_at,
+                       saved.created_at, saved.updated_at,
+                       COALESCE(source_run.summary->>'dataset', 'synthetic')
+                FROM saved_lists AS lists
+                JOIN saved_list_entries AS entries ON entries.list_id = lists.id
+                JOIN saved_matches AS saved ON saved.id = entries.saved_match_id
+                JOIN match_runs AS source_run ON source_run.id = saved.run_id
+                WHERE lists.id = %s AND saved.id = %s
+                  AND lists.owner_id IS NOT DISTINCT FROM %s
+                """,
+                (list_uuid, saved_uuid, owner),
+            ).fetchone()
+        return _saved_list_entry_from_row(row) if row else None
+
+    def update_saved_list_entry(
+        self, list_id, saved_id, owner_id=None, *, status=None, note=None
+    ) -> dict | None:
+        owner = _as_uuid(owner_id)
+        list_uuid, saved_uuid = _as_uuid(list_id), _as_uuid(saved_id)
+        with self._connection_factory() as conn:
+            row = conn.execute(
+                """
+                WITH updated AS (
+                    UPDATE saved_list_entries AS entries
+                    SET status = COALESCE(%s, entries.status),
+                        note = COALESCE(%s, entries.note), updated_at = NOW()
+                    FROM saved_lists AS lists
+                    WHERE entries.list_id = lists.id AND entries.list_id = %s
+                      AND entries.saved_match_id = %s
+                      AND lists.owner_id IS NOT DISTINCT FROM %s
+                    RETURNING entries.status, entries.note, entries.created_at, entries.updated_at
+                )
+                SELECT updated.status, updated.note, updated.created_at, updated.updated_at,
+                       saved.id, saved.run_id, saved.kind, saved.brief, saved.candidate,
+                       saved.ranked, saved.status, saved.note, saved.source_created_at,
+                       saved.created_at, saved.updated_at,
+                       COALESCE(source_run.summary->>'dataset', 'synthetic')
+                FROM updated
+                JOIN saved_matches AS saved ON saved.id = %s
+                JOIN match_runs AS source_run ON source_run.id = saved.run_id
+                """,
+                (status, note, list_uuid, saved_uuid, owner, saved_uuid),
+            ).fetchone()
+            if row:
+                conn.execute("UPDATE saved_lists SET updated_at = NOW() WHERE id = %s", (list_uuid,))
+        return _saved_list_entry_from_row(row) if row else None
+
+    def delete_saved_list_entry(self, list_id, saved_id, owner_id=None) -> bool:
+        owner = _as_uuid(owner_id)
+        with self._connection_factory() as conn:
+            row = conn.execute(
+                """
+                DELETE FROM saved_list_entries AS entries
+                USING saved_lists AS lists
+                WHERE entries.list_id = lists.id AND entries.list_id = %s
+                  AND entries.saved_match_id = %s
+                  AND lists.owner_id IS NOT DISTINCT FROM %s
+                RETURNING entries.saved_match_id
+                """,
+                (_as_uuid(list_id), _as_uuid(saved_id), owner),
+            ).fetchone()
+            if row:
+                conn.execute("UPDATE saved_lists SET updated_at = NOW() WHERE id = %s", (_as_uuid(list_id),))
         return row is not None
 
 
@@ -343,6 +626,39 @@ def _saved_match_from_row(row) -> dict:
         "created_at": row[9],
         "updated_at": row[10],
         "dataset": row[11],
+    }
+
+
+def _saved_list_from_row(row) -> dict:
+    return {
+        "list_id": row[0],
+        "kind": row[1],
+        "name": row[2],
+        "dataset": row[3],
+        "entry_count": row[4],
+        "created_at": row[5],
+        "updated_at": row[6],
+    }
+
+
+def _saved_list_entry_from_row(row) -> dict:
+    return {
+        "saved_id": row[4],
+        "status": row[0],
+        "note": row[1],
+        "created_at": row[2],
+        "updated_at": row[3],
+        "match": _saved_match_from_row((row[4], *row[5:])),
+    }
+
+
+def _candidate_control_from_row(row) -> dict:
+    return {
+        "run_id": row[0],
+        "candidate_id": row[1],
+        "kind": row[2],
+        "action": row[3],
+        "updated_at": row[4],
     }
 
 

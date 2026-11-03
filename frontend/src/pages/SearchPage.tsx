@@ -18,7 +18,7 @@ import { WarningBanner } from "../components/WarningBanner";
 import { useMatchJob } from "../hooks/useMatchJob";
 import { Skeleton } from "../components/Skeleton";
 import { useResource } from "../hooks/useResource";
-import type { Brief, CorpusKind, DatasetMode, MatchRating, Meta, ProductContext, RunDetail, SavedMatchListResponse, SuggestedFilters } from "../types";
+import type { Brief, Comparison, CorpusKind, MatchFeedback, MatchFeedbackListResponse, MatchFeedbackReason, MatchRating, Meta, ProductContext, RunCandidateAction, RunCandidateControlListResponse, RunDetail, SavedMatchListResponse, SuggestedFilters } from "../types";
 
 const emptyBrief: Brief = {
   goal: "",
@@ -27,20 +27,16 @@ const emptyBrief: Brief = {
   vibe: "",
 };
 
-/** Starter briefs per panel. Separate lists rather than one shared with the
- *  noun swapped: a creator brief names an audience and a vibe, a sales brief
- *  names a sector and a scale, and the examples only help if they are shaped
- *  like the thing the field is asking for. */
 const goalSuggestions: Record<CorpusKind, string[]> = {
   creator: [
-    "a thrifted-vintage clothing label for Gen Z who care about slow fashion",
+    "a thrifted-vintage clothing label for Gen Z",
     "budget-friendly travel planning for solo backpackers",
     "skincare routines for sensitive skin, taught inclusively",
     "data-driven investing basics for first-time buyers",
   ],
   prospect: [
     "warehouse robotics and fleet routing software for mid-size logistics firms",
-    "payroll automation for logistics companies with 200 to 2000 staff",
+    "payroll automation for logistics companies",
     "compliance tooling for fintech companies expanding into new markets",
     "field service scheduling software for industrial manufacturers",
   ],
@@ -72,7 +68,6 @@ export function SearchPage() {
   const [contextError, setContextError] = useState<string | null>(null);
   const [contextNotice, setContextNotice] = useState<string | null>(null);
   const [suggestedFilters, setSuggestedFilters] = useState<SuggestedFilters>({});
-  const [dataset, setDataset] = useState<DatasetMode | null>(null);
   const [topK, setTopK] = useState(10);
   const [topN, setTopN] = useState(5);
   const [exporting, setExporting] = useState(false);
@@ -80,22 +75,21 @@ export function SearchPage() {
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
   const [savingMatch, setSavingMatch] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [feedbackByMatch, setFeedbackByMatch] = useState<Record<string, MatchRating>>({});
+  const [feedbackByMatch, setFeedbackByMatch] = useState<Record<string, MatchFeedback>>({});
   const [feedbackSaving, setFeedbackSaving] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
-  const { job, error, isRunning, start, cancel } = useMatchJob();
+  const [controlSavingId, setControlSavingId] = useState<number | null>(null);
+  const [controlError, setControlError] = useState<string | null>(null);
+  const [comparisonSourceRunId, setComparisonSourceRunId] = useState<string | null>(null);
+  const { job, error, isRunning, start } = useMatchJob();
   const [hasStarted, setHasStarted] = useState(false);
 
   const meta = useResource<Meta>(
-    (signal) => api.getMeta(kind, { signal }, dataset ?? undefined),
-    // Reloads on a panel switch: the two corpora have different index counts and
-    // different facets, and `kind` in the deps is what stops the Companies panel
-    // rendering the Creators panel's "2,000 creators indexed" pill.
-    [kind, dataset],
+    (signal) => api.getMeta(kind, { signal }, "synthetic"),
+    [kind],
     {
       fallbackError: "Could not load API metadata.",
       onLoad: (value) => {
-        if (value.dataset) setDataset((current) => current ?? value.dataset!);
         // Preserve what the user typed in every field. Meta reloads on a panel
         // switch, and goal was preserved while audience and vibe were replaced,
         // so toggling panels silently rewrote two thirds of a written brief.
@@ -130,6 +124,27 @@ export function SearchPage() {
       enabled: job?.status === "succeeded" && Boolean(job.run_id) && job.outcome !== "no_results",
       fallbackError: "Could not load the completed run.",
     },
+  );
+
+  const feedback = useResource<MatchFeedbackListResponse>(
+    (signal) => api.listMatchFeedback(run.data!.run_id, { signal }),
+    [run.data?.run_id],
+    {
+      enabled: Boolean(run.data?.run_id),
+      fallbackError: "Could not load feedback for this run.",
+    },
+  );
+
+  const controls = useResource<RunCandidateControlListResponse>(
+    (signal) => api.listRunControls(run.data!.run_id, { signal }),
+    [run.data?.run_id],
+    { enabled: Boolean(run.data?.run_id), fallbackError: "Could not load pin and exclude choices." },
+  );
+
+  const comparison = useResource<Comparison>(
+    (signal) => api.compareRuns(comparisonSourceRunId!, run.data!.run_id, { signal }),
+    [comparisonSourceRunId, run.data?.run_id],
+    { enabled: Boolean(comparisonSourceRunId && run.data?.run_id && comparisonSourceRunId !== run.data.run_id), fallbackError: "Could not compare the previous search." },
   );
 
   function updateBrief(field: keyof Brief, value: string) {
@@ -198,21 +213,28 @@ export function SearchPage() {
     setHasStarted(true);
     setSelectedMatchId(null);
     setSaveError(null);
+    setControlError(null);
+    const previousRunId = runDetail?.run_id;
+    const priorControls = controls.data && controls.data.run_id === previousRunId ? controls.data.items : [];
+    const pinnedIds = priorControls.filter((item) => item.action === "pinned").map((item) => item.candidate_id);
+    const nextTopN = Math.max(topN, pinnedIds.length);
+    const nextTopK = Math.max(topK, nextTopN);
+    setTopN(nextTopN);
+    setTopK(nextTopK);
+    setComparisonSourceRunId(previousRunId ?? null);
     run.setData(null);
     run.setError(null);
-    await start(brief, { top_k: topK, top_n: topN }, kind, dataset ?? meta.data?.dataset ?? "synthetic");
-  }
-
-  function switchDataset(next: DatasetMode) {
-    if (!dataset || next === dataset) return;
-    cancel();
-    setDataset(next);
-    setHasStarted(false);
-    run.setData(null);
-    run.setError(null);
-    setSelectedMatchId(null);
-    setSaveError(null);
-    setFeedbackError(null);
+    await start(
+      brief,
+      { top_k: nextTopK, top_n: nextTopN },
+      kind,
+      "synthetic",
+      previousRunId ? {
+        based_on_run_id: previousRunId,
+        pinned_ids: pinnedIds,
+        excluded_ids: priorControls.filter((item) => item.action === "excluded").map((item) => item.candidate_id),
+      } : undefined,
+    );
   }
 
   async function saveSelectedMatch() {
@@ -231,7 +253,7 @@ export function SearchPage() {
     }
   }
 
-  async function submitMatchFeedback(rating: MatchRating) {
+  async function submitMatchFeedback(rating: MatchRating, reason?: MatchFeedbackReason) {
     if (!runDetail || !selectedCandidate || feedbackSaving) return;
     const runId = runDetail.run_id;
     const candidateId = selectedCandidate.id;
@@ -239,12 +261,25 @@ export function SearchPage() {
     setFeedbackSaving(true);
     setFeedbackError(null);
     try {
-      const feedback = await api.submitMatchFeedback(runId, candidateId, rating);
-      setFeedbackByMatch((current) => ({ ...current, [key]: feedback.rating }));
+      const savedFeedback = await api.submitMatchFeedback(runId, candidateId, rating, reason ?? "");
+      setFeedbackByMatch((current) => ({ ...current, [key]: savedFeedback }));
     } catch (caught) {
       setFeedbackError(caught instanceof ApiError ? caught.message : "Could not record your feedback.");
     } finally {
       setFeedbackSaving(false);
+    }
+  }
+
+  async function updateCandidateControl(action: RunCandidateAction | "none") {
+    if (!runDetail || !selectedCandidate || controlSavingId !== null) return;
+    setControlSavingId(selectedCandidate.id);
+    setControlError(null);
+    try {
+      controls.setData(await api.saveRunControl(runDetail.run_id, selectedCandidate.id, action));
+    } catch (caught) {
+      setControlError(caught instanceof ApiError ? caught.message : "Could not update this match for the next search.");
+    } finally {
+      setControlSavingId(null);
     }
   }
 
@@ -271,6 +306,16 @@ export function SearchPage() {
   const selectedCandidate = selectedEntry
     ? runDetail?.candidates.find((candidate) => candidate.id === selectedEntry.id)
     : undefined;
+  const selectedFeedbackKey = runDetail && selectedEntry ? `${runDetail.run_id}:${selectedEntry.id}` : "";
+  const persistedFeedback = feedback.data?.run_id === runDetail?.run_id
+    ? feedback.data?.items.find((item) => item.candidate_id === selectedEntry?.id)
+    : undefined;
+  const selectedFeedback = feedbackByMatch[selectedFeedbackKey] ?? persistedFeedback;
+  const selectedControl = controls.data && controls.data.run_id === runDetail?.run_id
+    ? controls.data.items.find((item) => item.candidate_id === selectedEntry?.id)?.action ?? null
+    : null;
+  const visibleComparison = comparison.data?.run_ids[0] === comparisonSourceRunId
+    && comparison.data?.run_ids[1] === runDetail?.run_id ? comparison.data : null;
 
   return (
     <section className="page-section">
@@ -280,10 +325,6 @@ export function SearchPage() {
         description={panel.describe}
         meta={metaValue && (
           <div className="search-meta-tools">
-            <div className="dataset-switch" role="group" aria-label="Search data source">
-              <button type="button" aria-pressed={dataset === "synthetic"} onClick={() => switchDataset("synthetic")}>Synthetic</button>
-              <button type="button" aria-pressed={dataset === "real"} onClick={() => switchDataset("real")}>Real</button>
-            </div>
             <span className={`readiness ${disabled ? "readiness-off" : "readiness-on"}`}>
               <span className="readiness-dot" />
               {needsReindex
@@ -395,7 +436,6 @@ export function SearchPage() {
                       onChange={(event) => changeProductText(event.target.value)}
                     />
                   </label>
-                  <p className="target-help">Text is sent to Gemini. On Google’s unpaid API tier, it may be used to improve Google products. Avoid confidential or personal information. The reviewed summary and excerpts are saved with each run; the original text is not stored.</p>
                   <button className="btn btn-secondary" type="button" onClick={() => void extractContext()} disabled={contextLoading || productText.trim().length < 20}>
                     {contextLoading ? "Extracting…" : "Extract details"}
                   </button>
@@ -445,8 +485,8 @@ export function SearchPage() {
                 <RangeControl id="top-n" noun={panel.plural} label="Final shortlist" value={topN} min={limits.top_n_min} max={Math.min(topK, limits.top_n_max)} onChange={setTopN} />
               </div>
               <div className="brief-footer">
-                <button className="btn btn-primary btn-block" type="submit" disabled={disabled || isRunning || goalTooShort}>
-                  {isRunning ? "Working..." : "Run match"}
+                <button className="btn btn-primary btn-block" type="submit" disabled={disabled || isRunning || goalTooShort || Boolean(runDetail && controls.loading)}>
+                  {isRunning ? "Working..." : runDetail && controls.loading ? "Loading match choices..." : "Run match"}
                 </button>
                 {goalTooShort
                   ? <span className="form-help">Add a little more detail so there is something to match against.</span>
@@ -506,6 +546,9 @@ export function SearchPage() {
                 />
                 <WarningBanner warnings={runDetail.warnings} />
                 <SummaryMetrics summary={runDetail.summary} />
+                {comparisonSourceRunId && (
+                  <RunChangeSummary comparison={visibleComparison} loading={comparison.loading} error={comparison.error} />
+                )}
                 <ResultList
                   kind={runDetail.kind}
                   run={runDetail}
@@ -528,10 +571,16 @@ export function SearchPage() {
                     saving={savingMatch}
                     saveError={saveError}
                     onSave={() => void saveSelectedMatch()}
-                    feedbackRating={feedbackByMatch[`${runDetail.run_id}:${selectedEntry.id}`] ?? null}
+                    feedbackRating={selectedFeedback?.rating ?? null}
+                    feedbackReason={selectedFeedback?.reason ?? ""}
                     feedbackSaving={feedbackSaving}
-                    feedbackError={feedbackError}
-                    onFeedback={(rating) => void submitMatchFeedback(rating)}
+                    feedbackLoading={feedback.loading && feedback.data?.run_id !== runDetail.run_id}
+                    feedbackError={feedbackError ?? (selectedFeedback ? null : feedback.error)}
+                    onFeedback={(rating, reason) => void submitMatchFeedback(rating, reason)}
+                    controlAction={selectedControl}
+                    controlSaving={controlSavingId === selectedEntry.id || controls.loading}
+                    onControl={(action) => void updateCandidateControl(action)}
+                    controlError={controlError ?? controls.error}
                     onClose={() => setSelectedMatchId(null)}
                   />
                 )}
@@ -558,4 +607,40 @@ function filterSuggestionLabel(field: string): string {
     buyer_roles: "Buyer roles",
   };
   return labels[field] ?? field;
+}
+
+function RunChangeSummary({ comparison, loading, error }: {
+  comparison: Comparison | null;
+  loading: boolean;
+  error: string | null;
+}) {
+  return (
+    <section className="run-change-summary" aria-live="polite" aria-busy={loading}>
+      <div className="run-change-heading">
+        <h2>Changes since previous search</h2>
+        {loading && <span>Comparing...</span>}
+      </div>
+      {error && <p role="status">{error}</p>}
+      {!loading && comparison && (
+        <>
+          <div className="run-change-counts">
+            <span><strong>{comparison.added.length}</strong> added</span>
+            <span><strong>{comparison.removed.length}</strong> removed</span>
+            <span><strong>{comparison.rank_changes.length}</strong> rank changes</span>
+          </div>
+          {comparison.added.length + comparison.removed.length + comparison.rank_changes.length === 0
+            ? <p>No shortlist changes.</p>
+            : (
+              <ul>
+                {comparison.added.map((item) => <li key={`added:${item.creator_key}`}><b>Added</b> {item.label}</li>)}
+                {comparison.removed.map((item) => <li key={`removed:${item.creator_key}`}><b>Removed</b> {item.label}</li>)}
+                {comparison.rank_changes.map((item) => (
+                  <li key={`rank:${item.creator_key}`}><b>Rank</b> {item.label} <span>#{item.previous_rank} → #{item.current_rank}</span></li>
+                ))}
+              </ul>
+            )}
+        </>
+      )}
+    </section>
+  );
 }

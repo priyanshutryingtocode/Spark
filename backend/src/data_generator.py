@@ -499,9 +499,9 @@ def _create_creator(
         observed_at=observed_at,
         raw_payload={"generator": "seeded", "slot": str(key[3])},
     )
-    # The lead tags give the bio a readable subject without reintroducing a
-    # taxonomy label.
-    lead = ", ".join(tags[:3])
+    # Lead with the assigned focus so the generated bio agrees with its tags.
+    lead_tags = [tag for tag in tags if tag in (focus or [])] or tags[:3]
+    lead = ", ".join(lead_tags[:3])
 
     return Influencer(
         id=creator_id, name=name, handle=handle,

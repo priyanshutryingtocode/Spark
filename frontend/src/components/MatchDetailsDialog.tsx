@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { CreatorSnapshot, CorpusKind, DatasetMode, MatchRating, ProspectSnapshot, RankedEntry } from "../types";
+import type { CreatorSnapshot, CorpusKind, DatasetMode, MatchFeedbackReason, MatchRating, ProspectSnapshot, RankedEntry, RunCandidateAction } from "../types";
 import { MatchDetailsPanel } from "./MatchDetailsPanel";
 
 export function MatchDetailsDialog({
@@ -11,8 +11,14 @@ export function MatchDetailsDialog({
   saving,
   saveError,
   onSave,
+  controlAction,
+  controlSaving,
+  controlError,
+  onControl,
   feedbackRating,
+  feedbackReason,
   feedbackSaving,
+  feedbackLoading,
   feedbackError,
   onFeedback,
   onClose,
@@ -21,14 +27,20 @@ export function MatchDetailsDialog({
   dataset?: DatasetMode;
   candidate: CreatorSnapshot | ProspectSnapshot;
   entry: RankedEntry;
-  saved: boolean;
-  saving: boolean;
-  saveError: string | null;
-  onSave: () => void;
-  feedbackRating: MatchRating | null;
-  feedbackSaving: boolean;
-  feedbackError: string | null;
-  onFeedback: (rating: MatchRating) => void;
+  saved?: boolean;
+  saving?: boolean;
+  saveError?: string | null;
+  onSave?: () => void;
+  controlAction?: RunCandidateAction | null;
+  controlSaving?: boolean;
+  controlError?: string | null;
+  onControl?: (action: RunCandidateAction | "none") => void;
+  feedbackRating?: MatchRating | null;
+  feedbackReason?: string;
+  feedbackSaving?: boolean;
+  feedbackLoading?: boolean;
+  feedbackError?: string | null;
+  onFeedback?: (rating: MatchRating, reason?: MatchFeedbackReason) => void;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -75,12 +87,18 @@ export function MatchDetailsDialog({
         dataset={dataset}
         candidate={candidate}
         entry={entry}
-        saved={saved}
-        saving={saving}
+        saved={saved ?? false}
+        saving={saving ?? false}
         saveError={saveError}
         onSave={onSave}
-        feedbackRating={feedbackRating}
-        feedbackSaving={feedbackSaving}
+        controlAction={controlAction}
+        controlSaving={controlSaving}
+        controlError={controlError}
+        onControl={onControl}
+        feedbackRating={feedbackRating ?? null}
+        feedbackReason={feedbackReason ?? ""}
+        feedbackSaving={feedbackSaving ?? false}
+        feedbackLoading={feedbackLoading ?? false}
         feedbackError={feedbackError}
         onFeedback={onFeedback}
       />

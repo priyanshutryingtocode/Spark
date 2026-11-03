@@ -42,7 +42,13 @@ export function useMatchJob() {
     signal.addEventListener("abort", onAbort, { once: true });
   }), []);
 
-  const start = useCallback(async (brief: Brief, params: MatchParams, kind: CorpusKind, dataset: DatasetMode = "synthetic") => {
+  const start = useCallback(async (
+    brief: Brief,
+    params: MatchParams,
+    kind: CorpusKind,
+    dataset: DatasetMode = "synthetic",
+    steering?: { based_on_run_id: string; pinned_ids: number[]; excluded_ids: number[] },
+  ) => {
     const sequence = ++sequenceRef.current;
     const previous = runRef.current;
     previous?.controller.abort();
@@ -52,7 +58,7 @@ export function useMatchJob() {
     setJob(null);
     const startedAt = Date.now();
     try {
-      let current = await api.createMatchJob(brief, params, kind, { signal: controller.signal }, dataset);
+      let current = await api.createMatchJob(brief, params, kind, { signal: controller.signal }, dataset, steering);
       setJob(current);
       let pollErrors = 0;
       while (!terminalStatuses.has(current.status)) {

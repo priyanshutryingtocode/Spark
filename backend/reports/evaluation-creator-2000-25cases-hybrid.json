@@ -1,0 +1,1665 @@
+{
+  "corpus_kind": "creator",
+  "ranking_skipped": null,
+  "generation_model": "gemini-3.5-flash-lite",
+  "embedding_model": "gemini-embedding-001",
+  "embed_dimensions": 768,
+  "dataset_size": 2000,
+  "top_k": 10,
+  "top_n": 5,
+  "query_cache": {
+    "enabled": true,
+    "path": "C:\\Users\\priya\\OneDrive\\Desktop\\influencer_matcher\\backend\\.embed-cache\\gemini-embedding-001-768d-queries.jsonl",
+    "hits": 25,
+    "misses": 0
+  },
+  "headline": {
+    "corpus_kind": "creator",
+    "dataset_size": 2000,
+    "case_count": 25,
+    "mean_retrieval_tag_precision_at_k": 0.27,
+    "mean_retrieval_tag_precision_at_n": 0.352,
+    "mean_reranked_tag_precision_at_n": 0.328,
+    "mean_retrieval_fit_precision_at_n": 0.768,
+    "mean_reranked_fit_precision_at_n": 0.792,
+    "mean_retrieval_campaign_precision_at_n": 0.264,
+    "mean_reranked_campaign_precision_at_n": 0.264,
+    "mean_recall_of_ceiling_at_k": 0.268,
+    "mean_topic_overlap_at_k": 0.036,
+    "mean_ranked_tag_precision_at_n": 0.424,
+    "ranking_measured": true,
+    "mean_ranking_gain_at_n": 0.072,
+    "mean_recall_of_ceiling_at_n": 0.424,
+    "mean_strong_fits_per_case": 0.52,
+    "ranking_fallback_rate": 0,
+    "ranking_skipped": null
+  },
+  "cases": [
+    {
+      "id": "sustainable-fashion",
+      "expected_tags": [
+        "capsule wardrobe",
+        "eco",
+        "secondhand",
+        "slow fashion",
+        "streetwear",
+        "thrifted",
+        "vintage"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Any",
+      "hard": true,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 1.0,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.0,
+      "retrieval_tag_precision_at_n": 1.0,
+      "reranked_tag_precision_at_n": 1.0,
+      "retrieval_fit_precision_at_n": 0.0,
+      "reranked_fit_precision_at_n": 0.0,
+      "retrieval_campaign_precision_at_n": 0.0,
+      "reranked_campaign_precision_at_n": 0.0,
+      "pool_size": 472,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 1.0,
+      "retrieval_latency_ms": 451.0,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 450.9,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 1.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 1.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 4,
+      "ranking_latency_ms": 6876.0
+    },
+    {
+      "id": "fitness-tiktok",
+      "expected_tags": [
+        "HIIT",
+        "breathwork",
+        "calisthenics",
+        "gym",
+        "mobility",
+        "strength",
+        "stretching"
+      ],
+      "corpus_kind": "creator",
+      "platform": "TikTok",
+      "hard": true,
+      "retrieved_count": 7,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.143,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.012,
+      "retrieval_tag_precision_at_n": 0.2,
+      "reranked_tag_precision_at_n": 0.2,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.2,
+      "reranked_campaign_precision_at_n": 0.2,
+      "pool_size": 60,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.1,
+      "retrieval_latency_ms": 226.3,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 226.1,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.2,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.2,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 7786.9
+    },
+    {
+      "id": "food-tiktok",
+      "expected_tags": [
+        "desserts",
+        "diet",
+        "healthy recipes",
+        "macros",
+        "meal prep",
+        "protein",
+        "recipes"
+      ],
+      "corpus_kind": "creator",
+      "platform": "TikTok",
+      "hard": true,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.4,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.0,
+      "retrieval_tag_precision_at_n": 0.4,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.4,
+      "reranked_campaign_precision_at_n": 0.4,
+      "pool_size": 54,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.4,
+      "retrieval_latency_ms": 238.2,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 238.1,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.4,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.4,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 4783.8
+    },
+    {
+      "id": "tech-x",
+      "expected_tags": [
+        "AI",
+        "Python",
+        "design",
+        "gadgets",
+        "reviews",
+        "smart home"
+      ],
+      "corpus_kind": "creator",
+      "platform": "X",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.2,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.0,
+      "retrieval_tag_precision_at_n": 0.0,
+      "reranked_tag_precision_at_n": 0.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.0,
+      "reranked_campaign_precision_at_n": 0.0,
+      "pool_size": 50,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.2,
+      "retrieval_latency_ms": 233.5,
+      "embed_latency_ms": 0.3,
+      "search_latency_ms": 233.2,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.4,
+      "ranking_gain_at_n": 0.4,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.4,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 2,
+      "ranking_latency_ms": 9244.6
+    },
+    {
+      "id": "travel-youtube",
+      "expected_tags": [
+        "backpacking",
+        "budget",
+        "digital nomad",
+        "reviews",
+        "solo travel",
+        "travel"
+      ],
+      "corpus_kind": "creator",
+      "platform": "YouTube",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.2,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.067,
+      "retrieval_tag_precision_at_n": 0.2,
+      "reranked_tag_precision_at_n": 0.2,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.2,
+      "reranked_campaign_precision_at_n": 0.2,
+      "pool_size": 49,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.2,
+      "retrieval_latency_ms": 238.7,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 238.6,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.2,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.2,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2317.6
+    },
+    {
+      "id": "beauty-instagram",
+      "expected_tags": [
+        "K-beauty",
+        "clean beauty",
+        "curly hair",
+        "fragrance",
+        "makeup",
+        "skincare"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Instagram",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.5,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.075,
+      "retrieval_tag_precision_at_n": 0.8,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 0.0,
+      "reranked_fit_precision_at_n": 0.0,
+      "retrieval_campaign_precision_at_n": 0.0,
+      "reranked_campaign_precision_at_n": 0.0,
+      "pool_size": 48,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.5,
+      "retrieval_latency_ms": 253.3,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 253.1,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 1.0,
+      "ranking_gain_at_n": 0.2,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 1.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2609.5
+    },
+    {
+      "id": "gaming-twitch",
+      "expected_tags": [
+        "FPS",
+        "RPG",
+        "esports",
+        "indie games",
+        "mods",
+        "streaming"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Twitch",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.0,
+      "retrieval_tag_hit_at_k": false,
+      "topic_overlap_at_k": 0.0,
+      "retrieval_tag_precision_at_n": 0.0,
+      "reranked_tag_precision_at_n": 0.0,
+      "retrieval_fit_precision_at_n": 0.6,
+      "reranked_fit_precision_at_n": 0.8,
+      "retrieval_campaign_precision_at_n": 0.0,
+      "reranked_campaign_precision_at_n": 0.0,
+      "pool_size": 32,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.0,
+      "retrieval_latency_ms": 266.2,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 266.0,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.6
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.8
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.8
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2361.3
+    },
+    {
+      "id": "programming-youtube",
+      "expected_tags": [
+        "AI",
+        "C++",
+        "JavaScript",
+        "Python",
+        "algorithms",
+        "system design"
+      ],
+      "corpus_kind": "creator",
+      "platform": "YouTube",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.5,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.087,
+      "retrieval_tag_precision_at_n": 0.4,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.4,
+      "reranked_campaign_precision_at_n": 0.4,
+      "pool_size": 41,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.5,
+      "retrieval_latency_ms": 241.0,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 240.9,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 1.0,
+      "ranking_gain_at_n": 0.6,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 1.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 2,
+      "ranking_latency_ms": 2693.8
+    },
+    {
+      "id": "pets-instagram",
+      "expected_tags": [
+        "cats",
+        "dogs",
+        "rescue",
+        "training"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Instagram",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.3,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.0,
+      "retrieval_tag_precision_at_n": 0.4,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.4,
+      "reranked_campaign_precision_at_n": 0.4,
+      "pool_size": 20,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.3,
+      "retrieval_latency_ms": 241.0,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 240.9,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.4,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.4,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2807.9
+    },
+    {
+      "id": "finance-linkedin",
+      "expected_tags": [
+        "FIRE",
+        "budgeting",
+        "crypto",
+        "investing",
+        "property",
+        "stocks"
+      ],
+      "corpus_kind": "creator",
+      "platform": "LinkedIn",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.5,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.14,
+      "retrieval_tag_precision_at_n": 0.6,
+      "reranked_tag_precision_at_n": 0.6,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.6,
+      "reranked_campaign_precision_at_n": 0.6,
+      "pool_size": 53,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.5,
+      "retrieval_latency_ms": 271.5,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 271.4,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.2,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2460.4
+    },
+    {
+      "id": "interiors-pinterest",
+      "expected_tags": [
+        "interiors",
+        "plants",
+        "renovation"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Pinterest",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.4,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.06,
+      "retrieval_tag_precision_at_n": 0.4,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.4,
+      "reranked_campaign_precision_at_n": 0.4,
+      "pool_size": 21,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.4,
+      "retrieval_latency_ms": 315.2,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 315.1,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.4,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2497.4
+    },
+    {
+      "id": "salon-snapchat",
+      "expected_tags": [
+        "clean beauty",
+        "hair growth",
+        "salon"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Snapchat",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.1,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.025,
+      "retrieval_tag_precision_at_n": 0.2,
+      "reranked_tag_precision_at_n": 0.0,
+      "retrieval_fit_precision_at_n": 0.0,
+      "reranked_fit_precision_at_n": 0.0,
+      "retrieval_campaign_precision_at_n": 0.0,
+      "reranked_campaign_precision_at_n": 0.0,
+      "pool_size": 27,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.1,
+      "retrieval_latency_ms": 255.7,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 255.6,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.0,
+      "ranking_gain_at_n": -0.2,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2914.3
+    },
+    {
+      "id": "career-threads",
+      "expected_tags": [
+        "career",
+        "leadership",
+        "productivity"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Threads",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.2,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.01,
+      "retrieval_tag_precision_at_n": 0.4,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.4,
+      "reranked_campaign_precision_at_n": 0.4,
+      "pool_size": 25,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.2,
+      "retrieval_latency_ms": 318.2,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 318.1,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.4,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.4,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2694.6
+    },
+    {
+      "id": "marketing-linkedin",
+      "expected_tags": [
+        "marketing",
+        "sales",
+        "startups"
+      ],
+      "corpus_kind": "creator",
+      "platform": "LinkedIn",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.4,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.01,
+      "retrieval_tag_precision_at_n": 0.6,
+      "reranked_tag_precision_at_n": 0.6,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.6,
+      "reranked_campaign_precision_at_n": 0.6,
+      "pool_size": 29,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.4,
+      "retrieval_latency_ms": 277.7,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 277.6,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.2,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2511.7
+    },
+    {
+      "id": "illustration-pinterest",
+      "expected_tags": [
+        "illustration",
+        "sketches",
+        "watercolor"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Pinterest",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.1,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.092,
+      "retrieval_tag_precision_at_n": 0.2,
+      "reranked_tag_precision_at_n": 0.2,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.2,
+      "reranked_campaign_precision_at_n": 0.2,
+      "pool_size": 22,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.1,
+      "retrieval_latency_ms": 289.2,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 289.1,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.2,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.2,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2821.9
+    },
+    {
+      "id": "evs-tiktok-hard",
+      "expected_tags": [
+        "EVs",
+        "cars",
+        "reviews"
+      ],
+      "corpus_kind": "creator",
+      "platform": "TikTok",
+      "hard": true,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.1,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.008,
+      "retrieval_tag_precision_at_n": 0.2,
+      "reranked_tag_precision_at_n": 0.2,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.2,
+      "reranked_campaign_precision_at_n": 0.2,
+      "pool_size": 34,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.1,
+      "retrieval_latency_ms": 231.7,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 231.5,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.2,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.2,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 1,
+      "ranking_latency_ms": 2018.0
+    },
+    {
+      "id": "plants-instagram",
+      "expected_tags": [
+        "DIY",
+        "plants",
+        "renovation"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Instagram",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.4,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.01,
+      "retrieval_tag_precision_at_n": 0.6,
+      "reranked_tag_precision_at_n": 0.6,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.6,
+      "reranked_campaign_precision_at_n": 0.6,
+      "pool_size": 23,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.4,
+      "retrieval_latency_ms": 399.6,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 399.5,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.6,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.6,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2226.9
+    },
+    {
+      "id": "espresso-instagram-hard",
+      "expected_tags": [
+        "brewing",
+        "espresso",
+        "latte art"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Instagram",
+      "hard": true,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.3,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.043,
+      "retrieval_tag_precision_at_n": 0.4,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.4,
+      "reranked_campaign_precision_at_n": 0.4,
+      "pool_size": 26,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.3,
+      "retrieval_latency_ms": 249.1,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 249.0,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.4,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.4,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 1,
+      "ranking_latency_ms": 2455.0
+    },
+    {
+      "id": "history-youtube",
+      "expected_tags": [
+        "history",
+        "research",
+        "storytelling"
+      ],
+      "corpus_kind": "creator",
+      "platform": "YouTube",
+      "hard": true,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.0,
+      "retrieval_tag_hit_at_k": false,
+      "topic_overlap_at_k": 0.056,
+      "retrieval_tag_precision_at_n": 0.0,
+      "reranked_tag_precision_at_n": 0.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.0,
+      "reranked_campaign_precision_at_n": 0.0,
+      "pool_size": 21,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.0,
+      "retrieval_latency_ms": 232.2,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 232.0,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2520.4
+    },
+    {
+      "id": "mindfulness-threads",
+      "expected_tags": [
+        "habits",
+        "mindfulness",
+        "wellness"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Threads",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.0,
+      "retrieval_tag_hit_at_k": false,
+      "topic_overlap_at_k": 0.04,
+      "retrieval_tag_precision_at_n": 0.0,
+      "reranked_tag_precision_at_n": 0.0,
+      "retrieval_fit_precision_at_n": 0.0,
+      "reranked_fit_precision_at_n": 0.0,
+      "retrieval_campaign_precision_at_n": 0.0,
+      "reranked_campaign_precision_at_n": 0.0,
+      "pool_size": 19,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.0,
+      "retrieval_latency_ms": 225.4,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 225.2,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2444.3
+    },
+    {
+      "id": "piano-twitch",
+      "expected_tags": [
+        "covers",
+        "piano",
+        "production"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Twitch",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.0,
+      "retrieval_tag_hit_at_k": false,
+      "topic_overlap_at_k": 0.017,
+      "retrieval_tag_precision_at_n": 0.0,
+      "reranked_tag_precision_at_n": 0.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.0,
+      "reranked_campaign_precision_at_n": 0.0,
+      "pool_size": 26,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.0,
+      "retrieval_latency_ms": 237.3,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 237.1,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 1666.5
+    },
+    {
+      "id": "parenting-snapchat",
+      "expected_tags": [
+        "activities",
+        "family",
+        "toddlers"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Snapchat",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.1,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.0,
+      "retrieval_tag_precision_at_n": 0.2,
+      "reranked_tag_precision_at_n": 0.2,
+      "retrieval_fit_precision_at_n": 0.0,
+      "reranked_fit_precision_at_n": 0.0,
+      "retrieval_campaign_precision_at_n": 0.0,
+      "reranked_campaign_precision_at_n": 0.0,
+      "pool_size": 16,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.1,
+      "retrieval_latency_ms": 223.8,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 223.6,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.2,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.2,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2494.3
+    },
+    {
+      "id": "motorcycles-youtube",
+      "expected_tags": [
+        "gear",
+        "mods",
+        "motorcycles"
+      ],
+      "corpus_kind": "creator",
+      "platform": "YouTube",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.2,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.044,
+      "retrieval_tag_precision_at_n": 0.4,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 0.6,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.4,
+      "reranked_campaign_precision_at_n": 0.4,
+      "pool_size": 27,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.2,
+      "retrieval_latency_ms": 212.1,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 212.0,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 0.6
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0,
+          "audience_gender": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.4,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.4,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2891.2
+    },
+    {
+      "id": "architecture-pinterest",
+      "expected_tags": [
+        "architecture",
+        "interiors",
+        "landscape"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Pinterest",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.3,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.058,
+      "retrieval_tag_precision_at_n": 0.4,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.4,
+      "reranked_campaign_precision_at_n": 0.4,
+      "pool_size": 29,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.3,
+      "retrieval_latency_ms": 657.9,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 657.8,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.4,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.4,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2551.3
+    },
+    {
+      "id": "fiction-threads",
+      "expected_tags": [
+        "authors",
+        "fiction",
+        "reading"
+      ],
+      "corpus_kind": "creator",
+      "platform": "Threads",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.4,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.044,
+      "retrieval_tag_precision_at_n": 0.8,
+      "reranked_tag_precision_at_n": 0.8,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.8,
+      "reranked_campaign_precision_at_n": 0.8,
+      "pool_size": 20,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.4,
+      "retrieval_latency_ms": 223.4,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 223.3,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "reranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        },
+        "ranked": {
+          "audience_age": 1.0,
+          "audience_country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 3,
+      "ranking_latency_ms": 2223.4
+    }
+  ],
+  "summary": {
+    "ranking_skipped": null,
+    "case_count": 25,
+    "mean_retrieval_tag_precision_at_k": 0.27,
+    "retrieval_tag_hit_rate_at_k": 0.84,
+    "mean_retrieval_tag_precision_at_n": 0.352,
+    "mean_reranked_tag_precision_at_n": 0.328,
+    "mean_retrieval_fit_precision_at_n": 0.768,
+    "mean_reranked_fit_precision_at_n": 0.792,
+    "mean_retrieval_campaign_precision_at_n": 0.264,
+    "mean_reranked_campaign_precision_at_n": 0.264,
+    "mean_retrieval_latency_ms": 280.4,
+    "mean_embed_latency_ms": 0.1,
+    "mean_search_latency_ms": 280.2,
+    "mean_topic_overlap_at_k": 0.036,
+    "mean_recall_of_ceiling_at_k": 0.268,
+    "mean_ceiling_precision_at_k": 1.0,
+    "wall_clock_seconds": 185.5,
+    "fit_dimension_precision_at_n": {
+      "retrieval": {
+        "audience_age": {
+          "mean_precision": 1.0,
+          "cases": 25
+        },
+        "audience_country": {
+          "mean_precision": 1.0,
+          "cases": 25
+        },
+        "audience_gender": {
+          "mean_precision": 0.171,
+          "cases": 7
+        }
+      },
+      "reranked": {
+        "audience_age": {
+          "mean_precision": 1.0,
+          "cases": 25
+        },
+        "audience_country": {
+          "mean_precision": 1.0,
+          "cases": 25
+        },
+        "audience_gender": {
+          "mean_precision": 0.257,
+          "cases": 7
+        }
+      },
+      "ranked": {
+        "audience_age": {
+          "mean_precision": 1.0,
+          "cases": 25
+        },
+        "audience_country": {
+          "mean_precision": 1.0,
+          "cases": 25
+        },
+        "audience_gender": {
+          "mean_precision": 0.257,
+          "cases": 7
+        }
+      }
+    },
+    "fit_data_coverage_at_n": {
+      "retrieval": {
+        "mean_coverage": 1.0,
+        "cases": 25
+      },
+      "reranked": {
+        "mean_coverage": 1.0,
+        "cases": 25
+      },
+      "ranked": {
+        "mean_coverage": 1.0,
+        "cases": 25
+      }
+    },
+    "mean_ranked_tag_precision_at_n": 0.424,
+    "mean_ranking_gain_at_n": 0.072,
+    "ranking_fallback_rate": 0,
+    "ranking_measured": true,
+    "total_fallback_slots": 0,
+    "total_filled_slots": 0,
+    "mean_strong_fits_per_case": 0.52,
+    "mean_ranking_latency_ms": 3234.9,
+    "mean_recall_of_ceiling_at_n": 0.424,
+    "mean_ceiling_precision_at_n": 1.0,
+    "cases_at_ceiling_at_n": 3,
+    "hard_cases": {
+      "case_count": 6,
+      "note": "6 briefs, too few for a mean; read the individual cases rather than averaging them",
+      "cases": [
+        {
+          "id": "sustainable-fashion",
+          "retrieval_tag_precision_at_k": 1.0,
+          "topic_overlap_at_k": 0.0
+        },
+        {
+          "id": "fitness-tiktok",
+          "retrieval_tag_precision_at_k": 0.143,
+          "topic_overlap_at_k": 0.012
+        },
+        {
+          "id": "food-tiktok",
+          "retrieval_tag_precision_at_k": 0.4,
+          "topic_overlap_at_k": 0.0
+        },
+        {
+          "id": "evs-tiktok-hard",
+          "retrieval_tag_precision_at_k": 0.1,
+          "topic_overlap_at_k": 0.008
+        },
+        {
+          "id": "espresso-instagram-hard",
+          "retrieval_tag_precision_at_k": 0.3,
+          "topic_overlap_at_k": 0.043
+        },
+        {
+          "id": "history-youtube",
+          "retrieval_tag_precision_at_k": 0.0,
+          "topic_overlap_at_k": 0.056
+        }
+      ]
+    }
+  }
+}

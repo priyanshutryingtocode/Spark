@@ -1,0 +1,1685 @@
+{
+  "corpus_kind": "prospect",
+  "ranking_skipped": null,
+  "generation_model": "gemini-3.5-flash-lite",
+  "embedding_model": "gemini-embedding-001",
+  "embed_dimensions": 768,
+  "dataset_size": 2000,
+  "top_k": 10,
+  "top_n": 5,
+  "query_cache": {
+    "enabled": true,
+    "path": "C:\\Users\\priya\\OneDrive\\Desktop\\influencer_matcher\\backend\\.embed-cache\\gemini-embedding-001-768d-queries.jsonl",
+    "hits": 25,
+    "misses": 0
+  },
+  "headline": {
+    "corpus_kind": "prospect",
+    "dataset_size": 2000,
+    "case_count": 25,
+    "mean_retrieval_tag_precision_at_k": 0.807,
+    "mean_retrieval_tag_precision_at_n": 0.784,
+    "mean_reranked_tag_precision_at_n": 0.784,
+    "mean_retrieval_fit_precision_at_n": 1.0,
+    "mean_reranked_fit_precision_at_n": 1.0,
+    "mean_retrieval_campaign_precision_at_n": 0.784,
+    "mean_reranked_campaign_precision_at_n": 0.784,
+    "mean_recall_of_ceiling_at_k": 0.66,
+    "mean_topic_overlap_at_k": 0.101,
+    "mean_ranked_tag_precision_at_n": 0.808,
+    "ranking_measured": true,
+    "mean_ranking_gain_at_n": 0.024,
+    "mean_recall_of_ceiling_at_n": 0.808,
+    "mean_strong_fits_per_case": 3,
+    "ranking_fallback_rate": 0,
+    "ranking_skipped": null
+  },
+  "cases": [
+    {
+      "id": "saas-tooling-consolidation-hard",
+      "expected_tags": [
+        "integration",
+        "saas",
+        "workflow"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": true,
+      "retrieved_count": 7,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.857,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.048,
+      "retrieval_tag_precision_at_n": 1.0,
+      "reranked_tag_precision_at_n": 1.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 1.0,
+      "reranked_campaign_precision_at_n": 1.0,
+      "pool_size": 209,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.6,
+      "retrieval_latency_ms": 317.0,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 316.8,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": -0.2,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 1,
+      "ranking_latency_ms": 2941.5
+    },
+    {
+      "id": "fintech-merchant-payments",
+      "expected_tags": [
+        "fraud",
+        "invoicing",
+        "payments"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 7,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 1.0,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.0,
+      "retrieval_tag_precision_at_n": 1.0,
+      "reranked_tag_precision_at_n": 1.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 1.0,
+      "reranked_campaign_precision_at_n": 1.0,
+      "pool_size": 213,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.7,
+      "retrieval_latency_ms": 233.4,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 233.3,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 1.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 1.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 3,
+      "ranking_latency_ms": 2869.8
+    },
+    {
+      "id": "healthtech-equipment-hard",
+      "expected_tags": [
+        "care",
+        "devices",
+        "ehr"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": true,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.5,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.089,
+      "retrieval_tag_precision_at_n": 0.4,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.4,
+      "reranked_campaign_precision_at_n": 0.4,
+      "pool_size": 195,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.5,
+      "retrieval_latency_ms": 242.5,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 242.4,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.6,
+      "ranking_gain_at_n": 0.2,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.6,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 2,
+      "ranking_latency_ms": 2589.7
+    },
+    {
+      "id": "ecommerce-subscription-box",
+      "expected_tags": [
+        "ecommerce",
+        "fulfilment",
+        "subscriptions"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.9,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.133,
+      "retrieval_tag_precision_at_n": 0.8,
+      "reranked_tag_precision_at_n": 0.8,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.8,
+      "reranked_campaign_precision_at_n": 0.8,
+      "pool_size": 206,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.9,
+      "retrieval_latency_ms": 234.9,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 234.8,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 4,
+      "ranking_latency_ms": 2587.4
+    },
+    {
+      "id": "logistics-fleet-routing",
+      "expected_tags": [
+        "fleet",
+        "freight",
+        "warehouse"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 7,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.429,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.31,
+      "retrieval_tag_precision_at_n": 0.4,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.4,
+      "reranked_campaign_precision_at_n": 0.4,
+      "pool_size": 198,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.3,
+      "retrieval_latency_ms": 227.0,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 226.9,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.4,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.4,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 1,
+      "ranking_latency_ms": 2549.0
+    },
+    {
+      "id": "logistics-cross-border-hard",
+      "expected_tags": [
+        "customs",
+        "freight",
+        "routing"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": true,
+      "retrieved_count": 7,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 1.0,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.032,
+      "retrieval_tag_precision_at_n": 1.0,
+      "reranked_tag_precision_at_n": 1.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 1.0,
+      "reranked_campaign_precision_at_n": 1.0,
+      "pool_size": 218,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.7,
+      "retrieval_latency_ms": 281.3,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 281.1,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 1.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 1.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 3,
+      "ranking_latency_ms": 2561.0
+    },
+    {
+      "id": "construction-permits",
+      "expected_tags": [
+        "construction",
+        "contractors",
+        "permits"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 5,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 1.0,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.08,
+      "retrieval_tag_precision_at_n": 1.0,
+      "reranked_tag_precision_at_n": 1.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 1.0,
+      "reranked_campaign_precision_at_n": 1.0,
+      "pool_size": 203,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.5,
+      "retrieval_latency_ms": 223.5,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 223.4,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 1.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 1.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 2378.0
+    },
+    {
+      "id": "services-billing-audit",
+      "expected_tags": [
+        "accounting",
+        "audit",
+        "billing"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 1.0,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.4,
+      "retrieval_tag_precision_at_n": 1.0,
+      "reranked_tag_precision_at_n": 1.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 1.0,
+      "reranked_campaign_precision_at_n": 1.0,
+      "pool_size": 302,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 1.0,
+      "retrieval_latency_ms": 229.8,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 229.7,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 1.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 1.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 4,
+      "ranking_latency_ms": 2710.2
+    },
+    {
+      "id": "edtech-corporate-learning",
+      "expected_tags": [
+        "certification",
+        "courses",
+        "learning"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.9,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.3,
+      "retrieval_tag_precision_at_n": 0.8,
+      "reranked_tag_precision_at_n": 0.8,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.8,
+      "reranked_campaign_precision_at_n": 0.8,
+      "pool_size": 205,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.9,
+      "retrieval_latency_ms": 231.0,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 230.8,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 5,
+      "ranking_latency_ms": 2412.8
+    },
+    {
+      "id": "cross-vertical-reconciliation",
+      "expected_tags": [
+        "accounting",
+        "audit",
+        "marketplace"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.5,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.15,
+      "retrieval_tag_precision_at_n": 0.4,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.4,
+      "reranked_campaign_precision_at_n": 0.4,
+      "pool_size": 344,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.5,
+      "retrieval_latency_ms": 397.7,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 397.6,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.4,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 0,
+      "ranking_latency_ms": 3113.0
+    },
+    {
+      "id": "api-observability-platform",
+      "expected_tags": [
+        "analytics",
+        "api",
+        "integration"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.8,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.223,
+      "retrieval_tag_precision_at_n": 0.8,
+      "reranked_tag_precision_at_n": 0.8,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.8,
+      "reranked_campaign_precision_at_n": 0.8,
+      "pool_size": 198,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.8,
+      "retrieval_latency_ms": 232.6,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 232.4,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 5,
+      "ranking_latency_ms": 2367.0
+    },
+    {
+      "id": "sales-workflow-automation",
+      "expected_tags": [
+        "automation",
+        "productivity",
+        "workflow"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 7,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.714,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.11,
+      "retrieval_tag_precision_at_n": 0.6,
+      "reranked_tag_precision_at_n": 0.6,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.6,
+      "reranked_campaign_precision_at_n": 0.6,
+      "pool_size": 204,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.5,
+      "retrieval_latency_ms": 224.3,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 224.2,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.2,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 1,
+      "ranking_latency_ms": 2444.4
+    },
+    {
+      "id": "small-business-lending",
+      "expected_tags": [
+        "invoicing",
+        "lending",
+        "payments"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.9,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.011,
+      "retrieval_tag_precision_at_n": 1.0,
+      "reranked_tag_precision_at_n": 1.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 1.0,
+      "reranked_campaign_precision_at_n": 1.0,
+      "pool_size": 206,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.9,
+      "retrieval_latency_ms": 221.4,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 221.3,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 1.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 1.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 4,
+      "ranking_latency_ms": 2523.2
+    },
+    {
+      "id": "treasury-risk-controls",
+      "expected_tags": [
+        "compliance",
+        "fraud",
+        "treasury"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 8,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.75,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.05,
+      "retrieval_tag_precision_at_n": 0.6,
+      "reranked_tag_precision_at_n": 0.6,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.6,
+      "reranked_campaign_precision_at_n": 0.6,
+      "pool_size": 396,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.6,
+      "retrieval_latency_ms": 225.5,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 225.3,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.6,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.6,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 2,
+      "ranking_latency_ms": 2641.8
+    },
+    {
+      "id": "remote-care-coordination",
+      "expected_tags": [
+        "care",
+        "diagnostics",
+        "telehealth"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 6,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.5,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.015,
+      "retrieval_tag_precision_at_n": 0.4,
+      "reranked_tag_precision_at_n": 0.4,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.4,
+      "reranked_campaign_precision_at_n": 0.4,
+      "pool_size": 204,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.3,
+      "retrieval_latency_ms": 233.2,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 233.1,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.6,
+      "ranking_gain_at_n": 0.2,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.6,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 2,
+      "ranking_latency_ms": 2165.2
+    },
+    {
+      "id": "hospital-device-records",
+      "expected_tags": [
+        "clinical",
+        "devices",
+        "ehr"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.8,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.164,
+      "retrieval_tag_precision_at_n": 0.8,
+      "reranked_tag_precision_at_n": 0.8,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.8,
+      "reranked_campaign_precision_at_n": 0.8,
+      "pool_size": 203,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.8,
+      "retrieval_latency_ms": 225.0,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 224.9,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 3,
+      "ranking_latency_ms": 2743.0
+    },
+    {
+      "id": "marketplace-seller-operations",
+      "expected_tags": [
+        "marketplace",
+        "merchandising",
+        "retail"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.8,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.133,
+      "retrieval_tag_precision_at_n": 0.8,
+      "reranked_tag_precision_at_n": 0.8,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.8,
+      "reranked_campaign_precision_at_n": 0.8,
+      "pool_size": 208,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.8,
+      "retrieval_latency_ms": 233.3,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 233.2,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 5,
+      "ranking_latency_ms": 2313.6
+    },
+    {
+      "id": "subscription-brand-retention",
+      "expected_tags": [
+        "dtc",
+        "fulfilment",
+        "subscriptions"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 9,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.778,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.04,
+      "retrieval_tag_precision_at_n": 0.6,
+      "reranked_tag_precision_at_n": 0.6,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.6,
+      "reranked_campaign_precision_at_n": 0.6,
+      "pool_size": 216,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.7,
+      "retrieval_latency_ms": 232.3,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 232.1,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.6,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.6,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 5,
+      "ranking_latency_ms": 2286.8
+    },
+    {
+      "id": "urban-delivery-routing",
+      "expected_tags": [
+        "fleet",
+        "last mile",
+        "routing"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 5,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 1.0,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.0,
+      "retrieval_tag_precision_at_n": 1.0,
+      "reranked_tag_precision_at_n": 1.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 1.0,
+      "reranked_campaign_precision_at_n": 1.0,
+      "pool_size": 209,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.5,
+      "retrieval_latency_ms": 219.3,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 219.1,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 1.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 1.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 4,
+      "ranking_latency_ms": 3393.2
+    },
+    {
+      "id": "cross-border-inventory-hard",
+      "expected_tags": [
+        "freight",
+        "supply chain",
+        "warehouse"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": true,
+      "retrieved_count": 7,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.857,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.026,
+      "retrieval_tag_precision_at_n": 0.8,
+      "reranked_tag_precision_at_n": 0.8,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.8,
+      "reranked_campaign_precision_at_n": 0.8,
+      "pool_size": 208,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.6,
+      "retrieval_latency_ms": 220.8,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 220.7,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 3,
+      "ranking_latency_ms": 2456.8
+    },
+    {
+      "id": "construction-field-operations-hard",
+      "expected_tags": [
+        "building",
+        "field",
+        "project management"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": true,
+      "retrieved_count": 5,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.6,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.044,
+      "retrieval_tag_precision_at_n": 0.6,
+      "reranked_tag_precision_at_n": 0.6,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.6,
+      "reranked_campaign_precision_at_n": 0.6,
+      "pool_size": 201,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.3,
+      "retrieval_latency_ms": 228.6,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 228.5,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.6,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.6,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 4,
+      "ranking_latency_ms": 2686.3
+    },
+    {
+      "id": "property-portfolio-maintenance",
+      "expected_tags": [
+        "contractors",
+        "property",
+        "real estate"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.9,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.082,
+      "retrieval_tag_precision_at_n": 0.8,
+      "reranked_tag_precision_at_n": 0.8,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 0.8,
+      "reranked_campaign_precision_at_n": 0.8,
+      "pool_size": 197,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.9,
+      "retrieval_latency_ms": 247.1,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 247.0,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 1,
+      "ranking_latency_ms": 3058.7
+    },
+    {
+      "id": "legal-practice-billing-hard",
+      "expected_tags": [
+        "billing",
+        "legal",
+        "professional services"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": true,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.8,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.0,
+      "retrieval_tag_precision_at_n": 1.0,
+      "reranked_tag_precision_at_n": 1.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 1.0,
+      "reranked_campaign_precision_at_n": 1.0,
+      "pool_size": 202,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.8,
+      "retrieval_latency_ms": 226.0,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 225.9,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 1.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 1.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 5,
+      "ranking_latency_ms": 2996.0
+    },
+    {
+      "id": "advisory-controls-review",
+      "expected_tags": [
+        "advisory",
+        "audit",
+        "consulting"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 5,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 1.0,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.0,
+      "retrieval_tag_precision_at_n": 1.0,
+      "reranked_tag_precision_at_n": 1.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 1.0,
+      "reranked_campaign_precision_at_n": 1.0,
+      "pool_size": 209,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.5,
+      "retrieval_latency_ms": 226.6,
+      "embed_latency_ms": 0.2,
+      "search_latency_ms": 226.4,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 1.0,
+      "ranking_gain_at_n": 0.0,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 1.0,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 3,
+      "ranking_latency_ms": 2484.2
+    },
+    {
+      "id": "cohort-assessment-platform",
+      "expected_tags": [
+        "assessment",
+        "cohorts",
+        "training"
+      ],
+      "corpus_kind": "prospect",
+      "platform": "Any",
+      "hard": false,
+      "retrieved_count": 10,
+      "relaxed_filters": [],
+      "query_mode": "runtime",
+      "retrieval_tag_precision_at_k": 0.9,
+      "retrieval_tag_hit_at_k": true,
+      "topic_overlap_at_k": 0.082,
+      "retrieval_tag_precision_at_n": 1.0,
+      "reranked_tag_precision_at_n": 1.0,
+      "retrieval_fit_precision_at_n": 1.0,
+      "reranked_fit_precision_at_n": 1.0,
+      "retrieval_campaign_precision_at_n": 1.0,
+      "reranked_campaign_precision_at_n": 1.0,
+      "pool_size": 193,
+      "ceiling_precision_at_k": 1.0,
+      "recall_of_ceiling_at_k": 0.9,
+      "retrieval_latency_ms": 221.1,
+      "embed_latency_ms": 0.1,
+      "search_latency_ms": 221.0,
+      "fit_dimensions_at_n": {
+        "retrieval": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "reranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        },
+        "ranked": {
+          "industry": 0.0,
+          "size": 1.0,
+          "country": 1.0
+        }
+      },
+      "fit_data_coverage_at_n": {
+        "retrieval": 1.0,
+        "reranked": 1.0,
+        "ranked": 1.0
+      },
+      "ranked_tag_precision_at_n": 0.8,
+      "ranking_gain_at_n": -0.2,
+      "ceiling_precision_at_n": 1.0,
+      "recall_of_ceiling_at_n": 0.8,
+      "ranking_fallback": false,
+      "fallback_reasons": [],
+      "fallback_count": 0,
+      "filled_count": 0,
+      "strong_fit_count": 5,
+      "ranking_latency_ms": 2707.2
+    }
+  ],
+  "summary": {
+    "ranking_skipped": null,
+    "case_count": 25,
+    "mean_retrieval_tag_precision_at_k": 0.807,
+    "retrieval_tag_hit_rate_at_k": 1,
+    "mean_retrieval_tag_precision_at_n": 0.784,
+    "mean_reranked_tag_precision_at_n": 0.784,
+    "mean_retrieval_fit_precision_at_n": 1.0,
+    "mean_reranked_fit_precision_at_n": 1.0,
+    "mean_retrieval_campaign_precision_at_n": 0.784,
+    "mean_reranked_campaign_precision_at_n": 0.784,
+    "mean_retrieval_latency_ms": 241.4,
+    "mean_embed_latency_ms": 0.1,
+    "mean_search_latency_ms": 241.3,
+    "mean_topic_overlap_at_k": 0.101,
+    "mean_recall_of_ceiling_at_k": 0.66,
+    "mean_ceiling_precision_at_k": 1.0,
+    "wall_clock_seconds": 169.8,
+    "fit_dimension_precision_at_n": {
+      "retrieval": {
+        "country": {
+          "mean_precision": 1.0,
+          "cases": 25
+        },
+        "industry": {
+          "mean_precision": 0.0,
+          "cases": 24
+        },
+        "size": {
+          "mean_precision": 1.0,
+          "cases": 25
+        }
+      },
+      "reranked": {
+        "country": {
+          "mean_precision": 1.0,
+          "cases": 25
+        },
+        "industry": {
+          "mean_precision": 0.0,
+          "cases": 24
+        },
+        "size": {
+          "mean_precision": 1.0,
+          "cases": 25
+        }
+      },
+      "ranked": {
+        "country": {
+          "mean_precision": 1.0,
+          "cases": 25
+        },
+        "industry": {
+          "mean_precision": 0.0,
+          "cases": 24
+        },
+        "size": {
+          "mean_precision": 1.0,
+          "cases": 25
+        }
+      }
+    },
+    "fit_data_coverage_at_n": {
+      "retrieval": {
+        "mean_coverage": 1.0,
+        "cases": 25
+      },
+      "reranked": {
+        "mean_coverage": 1.0,
+        "cases": 25
+      },
+      "ranked": {
+        "mean_coverage": 1.0,
+        "cases": 25
+      }
+    },
+    "mean_ranked_tag_precision_at_n": 0.808,
+    "mean_ranking_gain_at_n": 0.024,
+    "ranking_fallback_rate": 0,
+    "ranking_measured": true,
+    "total_fallback_slots": 0,
+    "total_filled_slots": 0,
+    "mean_strong_fits_per_case": 3,
+    "mean_ranking_latency_ms": 2639.2,
+    "mean_recall_of_ceiling_at_n": 0.808,
+    "mean_ceiling_precision_at_n": 1.0,
+    "cases_at_ceiling_at_n": 8,
+    "hard_cases": {
+      "case_count": 6,
+      "note": "6 briefs, too few for a mean; read the individual cases rather than averaging them",
+      "cases": [
+        {
+          "id": "saas-tooling-consolidation-hard",
+          "retrieval_tag_precision_at_k": 0.857,
+          "topic_overlap_at_k": 0.048
+        },
+        {
+          "id": "healthtech-equipment-hard",
+          "retrieval_tag_precision_at_k": 0.5,
+          "topic_overlap_at_k": 0.089
+        },
+        {
+          "id": "logistics-cross-border-hard",
+          "retrieval_tag_precision_at_k": 1.0,
+          "topic_overlap_at_k": 0.032
+        },
+        {
+          "id": "cross-border-inventory-hard",
+          "retrieval_tag_precision_at_k": 0.857,
+          "topic_overlap_at_k": 0.026
+        },
+        {
+          "id": "construction-field-operations-hard",
+          "retrieval_tag_precision_at_k": 0.6,
+          "topic_overlap_at_k": 0.044
+        },
+        {
+          "id": "legal-practice-billing-hard",
+          "retrieval_tag_precision_at_k": 0.8,
+          "topic_overlap_at_k": 0.0
+        }
+      ]
+    }
+  }
+}

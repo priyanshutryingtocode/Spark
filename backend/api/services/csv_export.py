@@ -171,6 +171,24 @@ def build_csv(run: dict) -> str:
     return output.getvalue()
 
 
+def build_saved_list_csv(kind: str, entries: list[dict]) -> str:
+    readers = _READERS[kind]
+    columns = (*_order_for(kind), "pipeline_status", "notes")
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(columns)
+    for entry in entries:
+        match = entry["match"]
+        candidate, ranked = match["candidate"], match["ranked"]
+        rank = ranked.get("rank", "")
+        values = [
+            _safe_cell(readers[name](candidate, ranked, rank))
+            for name in _order_for(kind)
+        ]
+        writer.writerow([*values, _safe_cell(entry["status"]), _safe_cell(entry["note"])])
+    return output.getvalue()
+
+
 def _safe_cell(value):
     """Neutralise spreadsheet formula injection. A company's description and
     buying_signals are free text, so a leading `=` is likelier here than in a

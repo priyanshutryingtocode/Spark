@@ -1,4 +1,4 @@
-"""Confirm the real-data migration is installed without inspecting profile data."""
+"""Confirm the real-data migrations without inspecting profile data."""
 
 import sys
 from pathlib import Path
@@ -21,21 +21,26 @@ EXPECTED_TABLES = {
 def main() -> None:
     with vector_store.get_connection() as conn:
         applied = conn.execute(
-            "SELECT 1 FROM schema_migrations WHERE filename = %s",
-            ("015_real_data_model.sql",),
-        ).fetchone()
+            "SELECT filename FROM schema_migrations WHERE filename IN (%s, %s)",
+            (
+                "016_real_search_evidence.sql",
+                "018_remove_profile_evidence.sql",
+            ),
+        ).fetchall()
         existing = {
             row[0] for row in conn.execute(
                 """SELECT table_name FROM information_schema.tables
-                   WHERE table_schema = 'public' AND table_name LIKE 'real_%'"""
+                   WHERE table_schema = 'public'
+                     AND table_name LIKE 'real_%'"""
             ).fetchall()
         }
         missing = EXPECTED_TABLES - existing
-        if not applied or missing:
+        evidence_table_exists = conn.execute("SELECT to_regclass('public.real_search_evidence')").fetchone()[0]
+        if len(applied) != 2 or missing or evidence_table_exists:
             raise SystemExit(f"Migration verification failed; missing tables: {sorted(missing)}")
         creators = conn.execute("SELECT count(*) FROM real_creator_accounts").fetchone()[0]
         companies = conn.execute("SELECT count(*) FROM real_companies").fetchone()[0]
-        print(f"Migration 015 applied; {len(existing)} real-data tables present.")
+        print(f"Migrations 016 and 018 applied; {len(existing)} real-data tables present.")
         print(f"Real creator accounts: {creators}; real companies: {companies}.")
 
 

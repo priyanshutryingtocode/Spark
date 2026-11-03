@@ -14,6 +14,7 @@ from psycopg.types.json import Jsonb
 
 from . import config
 from .corpora import Corpus
+from .text_match import terms
 
 logger = logging.getLogger(__name__)
 
@@ -100,6 +101,8 @@ ALTER TABLE {table} DROP COLUMN IF EXISTS brand_collaborations;
 
 CREATE INDEX IF NOT EXISTS {table}_embedding_idx
     ON {table} USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS {table}_tags_gin_idx
+    ON {table} USING GIN (tags);
 -- Measured on the live 2,000-row index (2026-10-02), which is what the earlier TODO
 -- asked for. Keeping it.
 --
@@ -124,6 +127,66 @@ def _validate_identifier(name: str) -> None:
         raise ValueError(f"Not a safe SQL identifier: {name!r}")
 
 
+def _lexical_document(corpus: Corpus, fields: tuple[str, ...] | None = None) -> str | None:
+    """Build a tsvector from the corpus's declared profile and signal fields."""
+    selected_fields = fields or corpus.lexical_fields
+    if not selected_fields:
+        return None
+    expressions = []
+    for field in selected_fields:
+        qualifier, separator, column = field.partition(".")
+        if not separator or qualifier not in {"i", "s"}:
+            raise ValueError(f"Invalid lexical field declaration: {field!r}")
+        _validate_identifier(column)
+        expressions.append(f"COALESCE({qualifier}.{column}::text, '')")
+    return "to_tsvector('simple', concat_ws(' ', " + ", ".join(expressions) + "))"
+
+
+def _filter_conditions(
+    corpus: Corpus,
+    facet: str | None,
+    filters: dict[str, Any] | None,
+    exclude_ids: list[int] | None = None,
+    candidate_ids: list[int] | None = None,
+) -> tuple[list[str], list[Any]]:
+    clauses: list[str] = []
+    params: list[Any] = []
+    if corpus.real_data:
+        clauses.append("i.is_active IS TRUE")
+    if facet is not None:
+        clauses.append(f"i.{corpus.facet_column} = %s")
+        params.append(facet)
+    for column, value in (filters or {}).items():
+        qualifier, _, bare = column.rpartition(".")
+        if qualifier:
+            _validate_identifier(qualifier)
+            column_ref = f"{qualifier}.{bare}"
+        else:
+            column_ref = column
+        _validate_identifier(bare)
+        is_band = (
+            isinstance(value, (tuple, list))
+            and len(value) == 2
+            and all(isinstance(bound, (int, float)) and not isinstance(bound, bool) for bound in value)
+        )
+        if is_band:
+            clauses.append(f"{column_ref} BETWEEN %s AND %s")
+            params.extend(value)
+        elif isinstance(value, (list, tuple, set)):
+            clauses.append(f"{column_ref} = ANY(%s)")
+            params.append(list(value))
+        else:
+            clauses.append(f"{column_ref} = %s")
+            params.append(value)
+    if candidate_ids:
+        clauses.append("i.id = ANY(%s)")
+        params.append(candidate_ids)
+    if exclude_ids:
+        clauses.append("i.id <> ALL(%s)")
+        params.append(exclude_ids)
+    return clauses, params
+
+
 def get_connection(timeout: float = 10):
     """Check a connection out of the pool as a context manager:
 
@@ -139,9 +202,13 @@ def get_connection(timeout: float = 10):
 
 
 def init_schema(conn: psycopg.Connection, table: str = DEFAULT_TABLE) -> None:
-    """Create tables/indexes if missing. Idempotent DDL; skipped after the
-    first successful run per table per process (cheap, but why pay it)."""
+    """Create the base table when absent; migrations evolve existing schemas."""
     if table in _schema_ready_tables:
+        return
+    _validate_identifier(table)
+    if conn.execute("SELECT to_regclass(%s)", (table,)).fetchone()[0] is not None:
+        # Existing tables are evolved by migrations; avoid replaying lock-heavy bootstrap DDL.
+        _schema_ready_tables.add(table)
         return
     conn.execute(_schema_sql(table))
     _schema_ready_tables.add(table)
@@ -239,6 +306,12 @@ def _insert_sql(table: str, columns: tuple[str, ...], key: str | tuple[str, ...]
     )
 
 
+def _executemany_batched(cursor, sql: str, rows: list[tuple], batch_size: int = 250) -> None:
+    """Keep psycopg's pipeline batches bounded during corpus replacement."""
+    for start in range(0, len(rows), batch_size):
+        cursor.executemany(sql, rows[start:start + batch_size])
+
+
 def upsert_records(conn: psycopg.Connection, records: list, corpus: Corpus) -> None:
     if corpus.real_data:
         raise ValueError("Real-data records must be written through RealDataRepository")
@@ -274,13 +347,18 @@ def upsert_records(conn: psycopg.Connection, records: list, corpus: Corpus) -> N
                 for identity in identities.values()
             ]
             with conn.cursor() as identity_cursor:
-                identity_cursor.executemany(
-                    _insert_sql("creator_identities", identity_columns, "id"), identity_rows
+                _executemany_batched(
+                    identity_cursor,
+                    _insert_sql("creator_identities", identity_columns, "id"),
+                    identity_rows,
                 )
 
     with conn.cursor() as cur:
-        cur.executemany(_insert_sql(corpus.table, corpus.write_columns, "id"), rows)
-        cur.executemany(
+        _executemany_batched(
+            cur, _insert_sql(corpus.table, corpus.write_columns, "id"), rows
+        )
+        _executemany_batched(
+            cur,
             _insert_sql(corpus.signals_table, corpus.signal_columns, corpus.signals_key),
             signal_rows,
         )
@@ -297,7 +375,8 @@ def upsert_records(conn: psycopg.Connection, records: list, corpus: Corpus) -> N
                 for record in records for source in record.source_records
             ]
             if sources:
-                cur.executemany(
+                _executemany_batched(
+                    cur,
                     _insert_sql(
                         "creator_account_sources", source_columns,
                         ("provider", "external_account_id"),
@@ -320,7 +399,8 @@ def upsert_records(conn: psycopg.Connection, records: list, corpus: Corpus) -> N
                     tuple(getattr(snapshot, column) for column in metric_columns)
                     for snapshot in metric_snapshots
                 ]
-                cur.executemany(
+                _executemany_batched(
+                    cur,
                     _insert_sql(
                         "creator_metric_snapshots", metric_columns,
                         ("account_id", "provider", "observed_at", "period_days"),
@@ -348,7 +428,8 @@ def upsert_records(conn: psycopg.Connection, records: list, corpus: Corpus) -> N
                     )
                     for snapshot in audience_snapshots
                 ]
-                cur.executemany(
+                _executemany_batched(
+                    cur,
                     _insert_sql(
                         "creator_audience_snapshots", audience_columns,
                         ("account_id", "provider", "observed_at"),
@@ -364,7 +445,8 @@ def upsert_records(conn: psycopg.Connection, records: list, corpus: Corpus) -> N
                 for record in records for source in record.source_records
             ]
             if sources:
-                cur.executemany(
+                _executemany_batched(
+                    cur,
                     _insert_sql(
                         "company_sources",
                         ("company_id", "provider", "external_company_id", "profile_url", "observed_at", "raw_payload"),
@@ -386,7 +468,8 @@ def upsert_records(conn: psycopg.Connection, records: list, corpus: Corpus) -> N
                 for snapshot in (record.metric_snapshots or [record.metrics_snapshot()])
             ]
             if metric_snapshots:
-                cur.executemany(
+                _executemany_batched(
+                    cur,
                     _insert_sql(
                         "company_metric_snapshots", metric_columns,
                         ("company_id", "provider", "observed_at"),
@@ -401,7 +484,8 @@ def upsert_records(conn: psycopg.Connection, records: list, corpus: Corpus) -> N
             )
             funding_rounds = [round_ for record in records for round_ in record.funding_rounds]
             if funding_rounds:
-                cur.executemany(
+                _executemany_batched(
+                    cur,
                     _insert_sql(
                         "company_funding_rounds", round_columns,
                         ("provider", "external_round_id"),
@@ -462,6 +546,10 @@ def search(
     top_k: int,
     filters: dict[str, Any] | None = None,
     exclude_ids: list[int] | None = None,
+    lexical_text: str | None = None,
+    candidate_ids: list[int] | None = None,
+    lexical_fields: tuple[str, ...] | None = None,
+    topic_tags: list[str] | None = None,
 ) -> list:
     """Retrieve the `top_k` rows of `corpus` nearest `query_embedding`.
 
@@ -485,7 +573,7 @@ def search(
         # smaller subset and needs far fewer hops. Keyed on whether a WHERE
         # clause exists rather than on any one corpus's facet name, so a corpus
         # with no facet at all takes the unfiltered branch correctly.
-        has_where = facet is not None or bool(filters)
+        has_where = facet is not None or bool(filters) or bool(lexical_text) or bool(topic_tags)
         ef_search = max(80, top_k * 8) if not has_where else max(40, top_k * 4)
         conn.execute(
             "SELECT set_config('hnsw.ef_search', %s, false)", (str(ef_search),)
@@ -510,52 +598,34 @@ def search(
         signals_key=corpus.signals_key,
     )
     params: list = [query_embedding]
-    clauses: list[str] = []
-    if facet is not None:
-        clauses.append(f"i.{corpus.facet_column} = %s")
-        params.append(facet)
-    for column, value in (filters or {}).items():
-        # The column is validated as an identifier because it is interpolated
-        # into the statement. It comes from a Corpus declaration rather than user
-        # input, but a declared column is still a string in a query. A qualified
-        # name ("s.audience_age") is allowed because some filters read the
-        # signals table, which is where the inferred fields live.
-        qualifier, _, bare = column.rpartition(".")
-        if qualifier:
-            _validate_identifier(qualifier)
-            column_ref = f"{qualifier}.{bare}"
-        else:
-            column_ref = column
-        _validate_identifier(bare)
-        # The band check comes first: a (min, max) tuple is also a list, and
-        # taking the list branch turned "between 200 and 2000 staff" into
-        # "headcount is one of 200 or 2000", which matches almost nothing.
-        is_band = (
-            isinstance(value, (tuple, list))
-            and len(value) == 2
-            and all(isinstance(bound, (int, float)) and not isinstance(bound, bool) for bound in value)
-        )
-        if is_band:
-            clauses.append(f"{column_ref} BETWEEN %s AND %s")
-            params.append(value[0])
-            params.append(value[1])
-        elif isinstance(value, (list, tuple, set)):
-            clauses.append(f"{column_ref} = ANY(%s)")
-            params.append(list(value))
-        elif isinstance(value, (int, float)) and not isinstance(value, bool):
-            clauses.append(f"{column_ref} = %s")
-            params.append(value)
-        else:
-            clauses.append(f"{column_ref} = %s")
-            params.append(value)
-    if exclude_ids:
-        clauses.append("i.id <> ALL(%s)")
-        params.append(exclude_ids)
+    clauses, filter_params = _filter_conditions(
+        corpus, facet, filters, exclude_ids, candidate_ids
+    )
+    params.extend(filter_params)
+    if topic_tags and not candidate_ids:
+        clauses.append("i.tags && %s")
+        params.append(topic_tags)
+    lexical_query = " | ".join(f"{term}:*" for term in sorted(terms(lexical_text or ""))[:24])
+    lexical_document = _lexical_document(corpus, lexical_fields) if lexical_query else None
+    if not candidate_ids and lexical_document and lexical_query:
+        clauses.append(f"{lexical_document} @@ to_tsquery('simple', %s)")
+        params.append(lexical_query)
     if clauses:
         sql += " WHERE " + " AND ".join(clauses)
-    sql += " ORDER BY (i.embedding <=> %s) LIMIT %s"
-    params.append(query_embedding)
-    params.append(top_k)
+    if candidate_ids:
+        sql += " ORDER BY array_position(%s::BIGINT[], i.id) LIMIT %s"
+        params.extend((candidate_ids, top_k))
+    elif lexical_document and lexical_query:
+        sql += (
+            f" ORDER BY ts_rank({lexical_document}, to_tsquery('simple', %s)) DESC, "
+            "(i.embedding <=> %s) LIMIT %s"
+        )
+        params.extend((lexical_query, query_embedding))
+    else:
+        sql += " ORDER BY (i.embedding <=> %s) LIMIT %s"
+        params.append(query_embedding)
+    if not candidate_ids:
+        params.append(top_k)
 
     # dict_row is set on a cursor, not on execute(): Connection.execute() has no
     # row_factory parameter, and setting it on the pooled connection instead would

@@ -47,7 +47,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--top-k", type=int, default=10)
     parser.add_argument("--top-n", type=int, default=5)
-    parser.add_argument("--rate-limit-per-min", type=int, default=10)
+    parser.add_argument("--rate-limit-per-min", type=int, default=15)
     parser.add_argument("--no-ranking", action="store_true")
     parser.add_argument("--use-extractor", action="store_true",
                         help="Run fixture source text through Gemini extraction; otherwise use reviewed summaries.")
@@ -70,8 +70,8 @@ def load_cases(path: Path, kind: str) -> list[dict]:
     refs = {case["id"]: case for case in reference}
     if len(cases) != 10 or len({case.get("id") for case in cases}) != 10:
         raise ValueError("Context evaluation requires exactly 10 unique cases per corpus.")
-    if {case["id"] for case in cases} != set(refs):
-        raise ValueError("Context cases must map one-to-one to the current golden relevance labels.")
+    if not {case["id"] for case in cases} <= set(refs):
+        raise ValueError("Every context case must map to a golden relevance label.")
     for case in cases:
         if case.get("group") not in CONTEXT_GROUPS:
             raise ValueError(f"{case['id']} has an unknown context group.")

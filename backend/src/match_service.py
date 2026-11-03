@@ -16,6 +16,8 @@ def retrieve_candidates(
     context_vec=None,
     corpus: Corpus = CREATORS,
     filters: dict | None = None,
+    include_lexical: bool = False,
+    include_topics: bool = False,
 ) -> list[Influencer]:
     """The corpus's nearest records to the brief.
 
@@ -33,10 +35,14 @@ def retrieve_candidates(
                 conn, brief, top_k=top_k, corpus=corpus,
                 intent_vec=query_vec, context_vec=context_vec,
                 filters={} if filters is not None else None,
+                include_lexical=include_lexical,
+                include_topics=include_topics,
             )
         return hybrid_retrieve(conn, brief, top_k=top_k, corpus=corpus,
                                query_vec=query_vec,
-                               filters={} if filters is not None else None)
+                               filters={} if filters is not None else None,
+                               include_lexical=include_lexical,
+                               include_topics=include_topics)
 
 
 def retrieve_for_run(
@@ -45,6 +51,9 @@ def retrieve_for_run(
     query_vec=None,
     context_vec=None,
     corpus: Corpus = CREATORS,
+    include_lexical: bool = False,
+    include_topics: bool = False,
+    exclude_ids: list[int] | None = None,
 ) -> tuple[list[Influencer], list[str]]:
     """The candidates for a run, and any filter that had to be relaxed.
 
@@ -61,7 +70,9 @@ def retrieve_for_run(
     with vector_store.get_connection() as conn:
         candidates, dropped = retrieve_with_filters(
             conn, brief, top_k=top_k, corpus=corpus, query_vec=query_vec,
-            context_vec=context_vec,
+            context_vec=context_vec, include_lexical=include_lexical,
+            include_topics=include_topics,
+            exclude_ids=exclude_ids,
         )
     labels = {spec.column: spec.label for spec in corpus.filters}
     return candidates, [labels.get(column, column) for column in dropped]

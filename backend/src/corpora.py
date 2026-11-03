@@ -491,6 +491,9 @@ class Corpus:
     #: why it is a field and not a separate boolean.
     rubric: Rubric | None = None
     real_data: bool = False
+    #: Text fields used by the independent full-text candidate channel. These
+    #: are SQL identifiers declared here, never supplied by a request.
+    lexical_fields: tuple[str, ...] = ()
 
 
 def content_hash(text: str) -> str:
@@ -714,6 +717,10 @@ CREATORS = Corpus(
         LEFT JOIN {signals_table} AS s ON s.{signals_key} = i.id
         LEFT JOIN creator_identities AS ci ON ci.id = i.identity_id
     """,
+    lexical_fields=(
+        "i.handle", "i.name", "i.bio", "i.tags", "s.content_style",
+        "s.brand_collaborations",
+    ),
 )
 
 PROSPECTS = Corpus(
@@ -776,6 +783,10 @@ PROSPECTS = Corpus(
         FROM {table} AS i
         LEFT JOIN {signals_table} AS s ON s.{signals_key} = i.id
     """,
+    lexical_fields=(
+        "i.name", "i.industry", "i.description", "i.tags",
+        "s.tech_stack", "s.buying_signals",
+    ),
 )
 
 REAL_CREATORS = replace(
@@ -794,6 +805,7 @@ REAL_CREATORS = replace(
         .replace("COALESCE(s.reach_ratio, 0)", "s.reach_ratio")
         .replace("COALESCE(s.sponsored_ratio, 0)", "s.sponsored_ratio")
     ),
+    lexical_fields=("i.search_document", *CREATORS.lexical_fields),
     real_data=True,
 )
 
@@ -808,6 +820,7 @@ REAL_PROSPECTS = replace(
         .replace("COALESCE(s.growth_rate, 0)", "s.growth_rate")
         .replace("COALESCE(s.hiring_intensity, 0)", "s.hiring_intensity")
         .replace("COALESCE(s.source_provider, 'synthetic')", "COALESCE(s.source_provider, 'public_source')"),
+    lexical_fields=("i.search_document", *PROSPECTS.lexical_fields),
     real_data=True,
 )
 

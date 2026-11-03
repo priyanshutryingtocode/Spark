@@ -1,9 +1,8 @@
 """Lexical matching between a free-text brief and one corpus record.
 
-Retrieval is purely semantic, but a purely semantic result is hard to
-defend to a user who asked for "sourdough baking" and cannot see why a
-creator came back. This module answers that question: which of the brief's
-own words appear in the text the record's embedding was built from.
+The retrieval pipeline combines semantic and full-text search. This module
+reports which of the brief's own words appear in the text used to represent a
+result, giving the user readable lexical evidence.
 
 Corpus-generic by construction and not by accident: the only thing it needs
 from a record is `corpus_text()`, so the same code scores a company against a
@@ -16,7 +15,7 @@ import re
 from typing import Any
 
 STOP_WORDS = {
-    "about", "and", "are", "for", "from", "into", "its", "not", "the",
+    "about", "and", "are", "for", "from", "into", "its", "not", "or", "the",
     "this", "that", "their", "with", "your",
     "who", "want", "wants", "looking", "look", "like", "also", "just",
     "have", "has", "been", "they", "them", "will", "would", "make",

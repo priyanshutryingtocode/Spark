@@ -66,11 +66,11 @@ def test_no_case_relies_on_a_single_ambiguous_tag():
             )
 
 
-def test_three_cases_are_flagged_hard():
+def test_six_cases_are_flagged_hard():
     """Mirror of the creator suite's count. Flagged cases are reported per case
     rather than averaged, and too many of them make the flag meaningless."""
     hard = [c for c in CASES if c.get("hard")]
-    assert len(hard) == 3, f"expected 3 hard cases, found {len(hard)}"
+    assert len(hard) == 6, f"expected 6 hard cases, found {len(hard)}"
 
 
 def test_a_hard_case_never_repeats_its_own_tags_in_the_brief():
@@ -102,9 +102,8 @@ def test_suite_covers_both_tiers_of_brief_voice():
     """At least one hard case and most of the rest plain, or the flag measures
     nothing because every case is hard.
 
-    Relative to the suite size rather than a fixed count: the suite was cut from
-    14 cases to 10 to fit the daily ranking quota, and an absolute threshold
-    would have failed on the smaller suite without the mix changing at all.
+    Relative to the suite size rather than a fixed count, so the mix remains
+    meaningful as case coverage grows.
     """
     assert any(c.get("hard") for c in CASES)
     plain = sum(1 for c in CASES if not c.get("hard"))
@@ -112,15 +111,15 @@ def test_suite_covers_both_tiers_of_brief_voice():
 
 
 def test_the_suite_matches_the_creator_suite_shape():
-    """Ten cases and three hard ones, like the creator suite.
+    """Twenty-five cases and six hard ones, like the creator suite.
 
     The two suites are read by the same evaluator and compared in the same
     reports, so a shape that differs between them makes their numbers mean
     different things. The creator suite is pinned at 10 and 3; this is the same
     pin for the company side.
     """
-    assert len(CASES) == 10
-    assert sum(1 for c in CASES if c.get("hard")) == 3
+    assert len(CASES) == 25
+    assert sum(1 for c in CASES if c.get("hard")) == 6
 
 
 def test_the_two_suites_do_not_share_a_file():

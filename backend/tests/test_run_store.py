@@ -155,7 +155,7 @@ def test_fallback_reason_survives_a_store_and_reread():
     """
     from src.ranking import QUOTA_REASON_TAG
 
-    reason = f"{QUOTA_REASON_TAG}: generate_content(gemini-2.5-flash-lite) exhausted its daily free-tier quota"
+    reason = f"{QUOTA_REASON_TAG}: generate_content(gemini-3.5-flash-lite) exhausted its daily free-tier quota"
     run = make_run(n=1)
     run["ranked"][0].update(source="fallback", fallback_reason=reason)
 

@@ -69,6 +69,7 @@ export interface Grounding {
   /** Key of a profile field on the stored record. */
   field: string;
   quote: string;
+  source_url?: string | null;
 }
 
 export interface CreatorSnapshot {
@@ -244,6 +245,7 @@ export interface SavedMatch {
 
 export type SavedMatchStatus = "to_review" | "contacted" | "in_conversation" | "partnered" | "passed";
 export type MatchRating = "positive" | "negative";
+export type MatchFeedbackReason = "wrong_industry" | "too_large" | "off_brand";
 
 export interface MatchFeedback {
   run_id: string;
@@ -252,6 +254,26 @@ export interface MatchFeedback {
   rating: MatchRating;
   reason: string;
   updated_at: string;
+}
+
+export interface MatchFeedbackListResponse {
+  run_id: string;
+  items: MatchFeedback[];
+}
+
+export type RunCandidateAction = "pinned" | "excluded";
+
+export interface RunCandidateControl {
+  run_id: string;
+  candidate_id: number;
+  kind: CorpusKind;
+  action: RunCandidateAction;
+  updated_at: string;
+}
+
+export interface RunCandidateControlListResponse {
+  run_id: string;
+  items: RunCandidateControl[];
 }
 
 export interface LookalikeResponse {
@@ -265,13 +287,46 @@ export interface SavedMatchListResponse {
   items: SavedMatch[];
 }
 
+export type SavedListStatus = "shortlisted" | "contacted" | "replied" | "passed";
+
+export interface SavedList {
+  list_id: string;
+  kind: CorpusKind;
+  dataset?: DatasetMode | null;
+  name: string;
+  entry_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SavedListEntry {
+  saved_id: string;
+  status: SavedListStatus;
+  note: string;
+  created_at: string;
+  updated_at: string;
+  match: SavedMatch;
+}
+
+export interface SavedListListResponse {
+  items: SavedList[];
+}
+
+export interface SavedListDetail extends SavedList {
+  items: SavedListEntry[];
+}
+
 export interface Comparison {
+  run_ids: string[];
   summary_a: RunSummary;
   summary_b: RunSummary;
   /** Renamed from `shared_creators`: a company is not a creator. `label` is the
    *  display name the server chose -- a creator's handle or a company's name --
    *  so the client never has to branch to label the overlap. */
   shared: Array<{ id: number; creator_key: string; label: string }>;
+  added: Array<{ id: number; creator_key: string; label: string }>;
+  removed: Array<{ id: number; creator_key: string; label: string }>;
+  rank_changes: Array<{ id: number; creator_key: string; label: string; previous_rank: number; current_rank: number }>;
 }
 
 export interface Meta {

@@ -1,4 +1,5 @@
 /* Full-page states: auth, backend gate, empty states, skeletons. */
+.route-loading { min-height: 55vh; display: grid; place-items: center; color: var(--text-muted); }
 
 /* The auth page.
  *

@@ -28,7 +28,7 @@ SUPABASE_ISSUER = os.environ.get("SUPABASE_ISSUER") or (f"{SUPABASE_URL.rstrip('
 SUPABASE_JWT_AUDIENCE = os.environ.get("SUPABASE_JWT_AUDIENCE", "authenticated")
 RUN_SCHEMA_ON_STARTUP = os.environ.get("RUN_SCHEMA_ON_STARTUP", "false" if APP_ENV == "production" else "true").lower() == "true"
 
-GEN_MODEL = "gemini-2.5-flash-lite"
+GEN_MODEL = "gemini-3.5-flash-lite"
 
 RANKING_MAX_OUTPUT_TOKENS = int(os.environ.get("RANKING_MAX_OUTPUT_TOKENS", "2048"))
 if RANKING_MAX_OUTPUT_TOKENS <= 0:

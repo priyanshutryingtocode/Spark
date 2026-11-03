@@ -14,7 +14,7 @@ topics, so a creator tagged across two areas counts for both. That inflates
 precision relative to the older single-label definition and makes `pool_size`
 larger, so reports written before this change are not comparable to these.
 
-Cases run in batches sized to the rate limit (default 10/minute): each batch
+Cases run in batches sized to the rate limit (default 15/minute): each batch
 fires concurrently, then the runner waits out the rest of that minute-window
 before the next batch. Per-case latency timings are unaffected -- they only
 cover that case's own retrieval/ranking work.
@@ -37,6 +37,7 @@ from src.gemini_client import get_client
 from src.match_service import rank_match, retrieve_for_run
 from src.retrieval import rerank_candidates
 from src.models import Brief
+from src.scoring import gender_score
 
 BACKEND_ROOT = Path(__file__).resolve().parent
 #: One golden dataset per corpus. They are separate files, not one file with a
@@ -70,17 +71,25 @@ def parse_args() -> argparse.Namespace:
              "corpus that has a rubric of its own, and omitted entirely for one "
              "that has not, rather than scoring it with another corpus's rules.",
     )
+    parser.add_argument(
+        "--dataset-mode", choices=("synthetic", "real"), default=config.DATASET_MODE,
+        help="Select the corpus tables to evaluate.",
+    )
     parser.add_argument("--cases", type=Path, default=None,
                         help="JSON golden-brief dataset (default: the --kind corpus's own)")
     parser.add_argument(
         "--output", type=Path, default=None,
-        help="JSON metrics output. Defaults to reports/evaluation-<kind>-<rows>.json, "
-             "named for BOTH the corpus and its size, so runs cannot overwrite or be "
-             "mistaken for each other. A creator run at 2000 and a prospect run at 500 "
-             "are different measurements.",
+        help="JSON metrics output. Defaults to reports/evaluation-<kind>-<rows>-<cases>cases.json "
+             "so different corpus sizes or evaluation suite sizes stay distinct.",
     )
     parser.add_argument("--top-k", type=int, default=config.DEFAULT_TOP_K_RETRIEVAL)
     parser.add_argument("--top-n", type=int, default=config.DEFAULT_TOP_N_RANKED)
+    parser.add_argument(
+        "--retrieval-mode",
+        choices=("semantic", "profile-lexical", "hybrid"),
+        default="hybrid",
+        help="Compare semantic-only, profile-text, and tag-topic retrieval.",
+    )
     parser.add_argument(
         "--no-ranking", action="store_true",
         help="Measure retrieval only, spending no ranking quota. The ranking "
@@ -88,8 +97,8 @@ def parse_args() -> argparse.Namespace:
              "and the report says ranking was skipped and why.",
     )
     parser.add_argument(
-        "--rate-limit-per-min", type=int, default=10,
-        help="Max ranking requests per minute to throttle to (free tier = 10). "
+        "--rate-limit-per-min", type=int, default=15,
+        help="Max ranking requests per minute to throttle to (Gemini 3.5 Flash-Lite = 15). "
              "Cases run in concurrent batches of this size.",
     )
     parser.add_argument(
@@ -154,7 +163,8 @@ def icp_match(candidate, expected_icp: dict, corpus=None) -> bool:
     size = expected_icp.get("size")
     if size:
         low, high = size[0], size[1]
-        if not low <= int(candidate.headcount) <= high:
+        headcount = getattr(candidate, "headcount", None)
+        if headcount is None or not low <= int(headcount) <= high:
             return False
     countries = expected_icp.get("countries") or []
     if countries and str(candidate.country) not in {str(c) for c in countries}:
@@ -191,11 +201,9 @@ def audience_gender_match(candidate, expected_gender) -> bool:
     gender = str(expected_gender or "any").strip().lower()
     if gender in {"", "any"}:
         return True
-    split = str(getattr(candidate, "audience_gender", "") or "").lower()
-    if gender.startswith("f"):
-        return "female" in split and "male" not in split
-    if gender.startswith("m"):
-        return "male" in split and "female" not in split
+    if gender.startswith(("f", "m")):
+        # Share the ranking parser to avoid overlapping "female"/"male" substrings.
+        return gender_score(getattr(candidate, "audience_gender", ""), gender) > 0.5
     return True
 
 
@@ -220,10 +228,10 @@ def fit_dimension_scores(items, expected_fit: dict, corpus=None) -> tuple[dict, 
         countries = expected_fit.get("countries") or []
         checks = {}
         if industries:
-            wanted = {str(value) for value in industries}
+            wanted_industries = {str(value) for value in industries}
             checks["industry"] = (
                 lambda item: bool(str(getattr(item, "industry", "") or "").strip()),
-                lambda item: str(getattr(item, "industry", "")) in wanted,
+                lambda item, wanted=wanted_industries: str(getattr(item, "industry", "")) in wanted,
             )
         if size:
             low, high = size
@@ -233,10 +241,10 @@ def fit_dimension_scores(items, expected_fit: dict, corpus=None) -> tuple[dict, 
                 and low <= int(item.headcount) <= high,
             )
         if countries:
-            wanted = {str(value) for value in countries}
+            wanted_countries = {str(value) for value in countries}
             checks["country"] = (
                 lambda item: bool(str(getattr(item, "country", "") or "").strip()),
-                lambda item: str(getattr(item, "country", "")) in wanted,
+                lambda item, wanted=wanted_countries: str(getattr(item, "country", "")) in wanted,
             )
     else:
         ages = {str(value) for value in expected_fit.get("age", [])}
@@ -368,26 +376,39 @@ def pool_for(
     expected_tags: set[str],
     platform: str,
     table: str = vector_store.DEFAULT_TABLE,
+    expected_audience: dict | None = None,
+    signals_table: str = "creator_signals",
+    signals_key: str = "creator_id",
 ) -> int:
-    """Creators in the index that share at least one of the case's tags.
-
-    This is the union, not a sum: a creator carrying two of the tags is one
-    relevant creator, and `COUNT(DISTINCT id)` is what makes that correct.
-    Summing per-tag counts would overstate the pool and make the ceiling
-    unreachable in principle. It cannot come from `pool_sizes` because the
-    relevant set is a union across tags rather than one grouped cell, so it
-    costs one small indexed query per case.
-    """
+    """Count distinct tag matches that pass the platform, age, and country filters."""
     if not expected_tags:
         return 0
-    sql = (
-        f"SELECT COUNT(DISTINCT {table}.id) FROM {table}, unnest(tags) AS tag "
-        "WHERE tag = ANY(%s)"
-    )
+    expected_audience = expected_audience or {}
+    ages = expected_audience.get("age") or []
+    countries = expected_audience.get("countries") or []
+    if ages or countries:
+        sql = (
+            f"SELECT COUNT(DISTINCT i.id) FROM {table} AS i "
+            f"JOIN {signals_table} AS s ON s.{signals_key} = i.id, "
+            "unnest(i.tags) AS tag WHERE tag = ANY(%s)"
+        )
+        profile = "i"
+    else:
+        sql = (
+            f"SELECT COUNT(DISTINCT {table}.id) FROM {table}, unnest(tags) AS tag "
+            "WHERE tag = ANY(%s)"
+        )
+        profile = table
     params: list = [sorted(expected_tags)]
     if platform != "Any":
-        sql += f" AND {table}.platform = %s"
+        sql += f" AND {profile}.platform = %s"
         params.append(platform)
+    if ages:
+        sql += " AND s.audience_age = ANY(%s)"
+        params.append(ages)
+    if countries:
+        sql += " AND s.audience_country = ANY(%s)"
+        params.append(countries)
     return int(conn.execute(sql, params).fetchone()[0])
 
 
@@ -417,7 +438,8 @@ def _warmup(conn, corpus) -> None:
 
 
 def _run_case(client, case: dict, top_k: int, top_n: int, query_cache=None,
-              corpus=CREATORS, ranks: bool = True, query_mode: str = "runtime") -> dict:
+              corpus=CREATORS, ranks: bool = True, query_mode: str = "runtime",
+              retrieval_mode: str = "semantic") -> dict:
     # A creator case states its target audience; a company case states its ICP.
     # Both are the brief's requirements AND the definition of a correct
     # candidate, so one field drives the filters and the judgement.
@@ -464,7 +486,9 @@ def _run_case(client, case: dict, top_k: int, top_n: int, query_cache=None,
 
     search_start = perf_counter()
     candidates, relaxed_filters = retrieve_for_run(
-        brief, top_k=top_k, query_vec=query_vec, context_vec=context_vec, corpus=corpus
+        brief, top_k=top_k, query_vec=query_vec, context_vec=context_vec, corpus=corpus,
+        include_lexical=corpus.kind == "creator" and retrieval_mode == "profile-lexical",
+        include_topics=corpus.kind == "creator" and retrieval_mode == "hybrid",
     )
     search_ms = round((perf_counter() - search_start) * 1000, 1)
     # The reranked shortlist, computed before any ranking call. Both orders are
@@ -500,9 +524,21 @@ def _run_case(client, case: dict, top_k: int, top_n: int, query_cache=None,
         ranked_correct = 0
 
     retrieved_correct = sum(1 for c in candidates if expected_tags & set(c.tags))
+    channel_counts: dict[str, int] = {}
+    lexical_only_count = 0
+    for candidate in candidates:
+        channels = tuple(getattr(candidate, "retrieval_channels", ("intent",)))
+        for channel in channels:
+            channel_counts[channel] = channel_counts.get(channel, 0) + 1
+        lexical_only_count += channels == ("lexical",)
 
     with vector_store.get_connection() as conn:
-        pool = pool_for(conn, expected_tags, brief.platform, table=corpus.table)
+        unfiltered_pool = pool_for(conn, expected_tags, brief.platform, table=corpus.table)
+        pool = pool_for(
+            conn, expected_tags, brief.platform, table=corpus.table,
+            expected_audience=expected_audience,
+            signals_table=corpus.signals_table, signals_key=corpus.signals_key,
+        )
 
     result = {
         "id": case["id"],
@@ -516,6 +552,9 @@ def _run_case(client, case: dict, top_k: int, top_n: int, query_cache=None,
         "retrieved_count": len(candidates),
         "relaxed_filters": relaxed_filters,
         "query_mode": query_mode,
+        "retrieval_mode": retrieval_mode,
+        "retrieval_channel_counts": channel_counts,
+        "lexical_only_candidate_count": lexical_only_count,
         "retrieval_tag_precision_at_k": round(tag_precision(candidates, expected_tags), 3),
         "retrieval_tag_hit_at_k": retrieved_correct > 0,
         # Label-free relevance: how much of the brief's own wording appears in
@@ -542,6 +581,7 @@ def _run_case(client, case: dict, top_k: int, top_n: int, query_cache=None,
         "reranked_campaign_precision_at_n": round(
             campaign_precision(reranked[:top_n], expected_tags, expected_fit, corpus), 3),
         "pool_size": pool,
+        "unfiltered_pool_size": unfiltered_pool,
         "ceiling_precision_at_k": round(ceiling_precision(pool, top_k), 3),
         "recall_of_ceiling_at_k": round(recall_of_ceiling(retrieved_correct, pool, top_k), 3),
         "retrieval_latency_ms": retrieval_ms,
@@ -597,7 +637,7 @@ def _run_case(client, case: dict, top_k: int, top_n: int, query_cache=None,
 
 def main() -> None:
     args = parse_args()
-    corpus = get_corpus(args.kind)
+    corpus = get_corpus(args.kind, args.dataset_mode)
     cases = json.loads(args.cases.read_text(encoding="utf-8"))
     if not cases:
         raise RuntimeError(f"Evaluation dataset {args.cases.name} is empty")
@@ -640,7 +680,8 @@ def main() -> None:
             if idx > 0:
                 time.sleep(spacing)
             case_results[idx] = _run_case(
-                    client, case, args.top_k, args.top_n, query_cache, corpus, ranks
+                    client, case, args.top_k, args.top_n, query_cache, corpus, ranks,
+                    retrieval_mode=args.retrieval_mode,
                 )
     else:
         windows = batch_windows(len(cases), args.rate_limit_per_min)
@@ -656,6 +697,7 @@ def main() -> None:
                     futures[idx] = pool.submit(
                         _run_case, client, cases[idx], args.top_k, args.top_n,
                         query_cache, corpus, ranks,
+                        retrieval_mode=args.retrieval_mode,
                     )
                 for idx, future in futures.items():
                     case_results[idx] = future.result()
@@ -675,6 +717,7 @@ def main() -> None:
     # metrics rather than one that KeyErrors on them or, worse, reports zeros
     # that read as "scored, and scored nothing".
     summary = {
+        "retrieval_mode": args.retrieval_mode,
         "ranking_skipped": None if ranks else (
             "--no-ranking" if args.no_ranking else "the corpus has no rubric"
         ),
@@ -697,6 +740,17 @@ def main() -> None:
         "mean_ceiling_precision_at_k": round(mean(item["ceiling_precision_at_k"] for item in report_results), 3),
         "wall_clock_seconds": round(total_wall, 1),
     }
+    channels = sorted({
+        channel for item in report_results
+        for channel in item["retrieval_channel_counts"]
+    })
+    summary["retrieval_channel_candidates"] = {
+        channel: sum(item["retrieval_channel_counts"].get(channel, 0) for item in report_results)
+        for channel in channels
+    }
+    summary["mean_lexical_only_candidates"] = round(
+        mean(item["lexical_only_candidate_count"] for item in report_results), 2
+    )
     fit_dimensions, fit_coverage = summarize_fit_metrics(report_results, ranks)
     summary["fit_dimension_precision_at_n"] = fit_dimensions
     summary["fit_data_coverage_at_n"] = fit_coverage
@@ -721,14 +775,13 @@ def main() -> None:
             "mean_ceiling_precision_at_n": round(mean(item["ceiling_precision_at_n"] for item in report_results), 3),
             "cases_at_ceiling_at_n": sum(1 for item in report_results if item["recall_of_ceiling_at_n"] >= 1.0),
         })
-    else:
-        # Say plainly what this suite did not measure. The corpus is balanced on
-        # industry x size tier, and relevance here is tag overlap alone -- so a
-        # reader must not mistake this report for validation of the tier balance.
+    elif corpus.kind == "prospect":
         summary["relevance_is"] = (
-            "tag overlap only. The prospects corpus is balanced on industry x size "
-            "tier, but this suite cannot see the size dimension: a case whose brief "
-            "names a headcount band would be scored on its industry tags alone."
+            "tag overlap only; company size, industry, and country fit are reported separately."
+        )
+    else:
+        summary["relevance_is"] = (
+            "tag overlap only; creator audience fit is reported separately."
         )
     hard = [item for item in report_results if item["hard"]]
     if hard:
@@ -751,6 +804,9 @@ def main() -> None:
 
     headline = {
         "corpus_kind": corpus.kind,
+        "retrieval_mode": args.retrieval_mode,
+        "retrieval_channel_candidates": summary["retrieval_channel_candidates"],
+        "mean_lexical_only_candidates": summary["mean_lexical_only_candidates"],
         "dataset_size": dataset_size,
         "case_count": len(report_results),
         "mean_retrieval_tag_precision_at_k": summary["mean_retrieval_tag_precision_at_k"],
@@ -784,11 +840,14 @@ def main() -> None:
 
     report = {
         "corpus_kind": corpus.kind,
+        "retrieval_mode": args.retrieval_mode,
+        "dataset_mode": args.dataset_mode,
         # Why there are no ranking metrics, when there are none. Without this a
         # skipped run is indistinguishable from a corpus that has no rubric.
         "ranking_skipped": None if ranks else (
             "--no-ranking" if args.no_ranking else "the corpus has no rubric"
         ),
+        "generation_model": config.GEN_MODEL if ranks else None,
         "embedding_model": config.EMBED_MODEL,
         "embed_dimensions": config.EMBED_DIMENSIONS,
         "dataset_size": dataset_size,
@@ -805,10 +864,8 @@ def main() -> None:
         "summary": summary,
     }
 
-    # Named for BOTH corpus and size. A creator run at 2000 and a prospect run at
-    # 500 are different measurements, and a filename carrying only the row count
-    # makes them collide the day both are 2000.
-    output = args.output or REPORTS_DIR / f"evaluation-{corpus.kind}-{dataset_size}.json"
+    # Include index and case counts so different corpora and suite sizes stay distinct.
+    output = args.output or REPORTS_DIR / f"evaluation-{corpus.kind}-{dataset_size}-{len(report_results)}cases.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report["headline"], indent=2))

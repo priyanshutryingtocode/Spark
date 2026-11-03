@@ -17,6 +17,7 @@ from .corpora import Influencer
 from .gemini_client import DailyQuotaExhausted, generate_content_throttled
 from .models import Brief
 from .rubrics import CREATOR_RUBRIC, Rubric
+from .topic_taxonomy import creator_topic_tags
 
 logger = logging.getLogger(__name__)
 
@@ -163,7 +164,8 @@ def _verify_entry(entry: dict, creator, fit: str, rubric: Rubric = CREATOR_RUBRI
             ok = quote in str(value)
         if ok:
             seen_fields.add(field)
-            grounding.append({"field": field, "quote": quote})
+            grounded = {"field": field, "quote": quote}
+            grounding.append(grounded)
 
     rationale = entry.get("rationale", "")
     if not isinstance(rationale, str):
@@ -240,24 +242,12 @@ def _fallback_ranking(candidates: list[Influencer], top_n: int, reason: str) -> 
 
 
 def _gen_config(rubric: Rubric = CREATOR_RUBRIC) -> types.GenerateContentConfig:
-    """Response schema + latency/reproducibility tuning.
-
-    - temperature=0 pins ranking so identical briefs produce identical
-      shortlists -- without it, run-to-run drift swamps small quality changes
-      and makes A/B comparisons (embedding models, prompt edits) meaningless.
-    - thinking_budget=0 keeps Gemini 2.5 models from spending time on hidden
-      'thinking' tokens; guarded with hasattr so older google-genai SDKs
-      (no ThinkingConfig) still work."""
-    kwargs = {
-        "response_mime_type": "application/json",
-        "response_schema": _schema_for(rubric),
-        "temperature": 0.0,
-        "max_output_tokens": config.RANKING_MAX_OUTPUT_TOKENS,
-    }
-    thinking = getattr(types, "ThinkingConfig", None)
-    if thinking is not None:
-        kwargs["thinking_config"] = thinking(thinking_budget=0)
-    return types.GenerateContentConfig(**kwargs)
+    """Configure structured ranking output with Gemini 3.5 Flash-Lite defaults."""
+    return types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=_schema_for(rubric),
+        max_output_tokens=config.RANKING_MAX_OUTPUT_TOKENS,
+    )
 
 
 def rank_candidates(
@@ -276,14 +266,25 @@ def rank_candidates(
     be poisoned by two rubrics sharing a kind.
     """
 
-    cache_key = _rank_cache_key(brief, candidates, top_n, corpus_kind, relaxed_filters)
+    ranking_candidates = candidates
+    if rubric is CREATOR_RUBRIC:
+        topic_tags = set(creator_topic_tags(brief.intent_query_text()))
+        topical = [candidate for candidate in candidates if topic_tags & set(candidate.tags or [])]
+        if topical:
+            topical_ids = {candidate.id for candidate in topical}
+            remaining = [candidate for candidate in candidates if candidate.id not in topical_ids]
+            if len(topical) < top_n:
+                topical.extend(remaining[:top_n - len(topical)])
+            ranking_candidates = topical
+
+    cache_key = _rank_cache_key(brief, ranking_candidates, top_n, corpus_kind, relaxed_filters)
     with _rank_cache_lock:
         cached = _rank_cache.get(cache_key)
         if cached is not None:
             _rank_cache.move_to_end(cache_key)
             return list(cached)
 
-    valid_ids = {c.id for c in candidates}
+    valid_ids = {c.id for c in ranking_candidates}
 
     try:
         response = generate_content_throttled(
@@ -291,7 +292,7 @@ def rank_candidates(
             model=config.GEN_MODEL,
             contents=rubric.render(
                 brief,
-                candidates,
+                ranking_candidates,
                 top_n,
                 grounding_per_entry=MAX_GROUNDING_PER_ENTRY,
                 quote_length=MAX_QUOTE_LENGTH,
@@ -318,7 +319,7 @@ def rank_candidates(
     if not isinstance(raw_ranked, list):
         return _fallback_ranking(candidates, top_n, reason=f"'ranked' was {type(raw_ranked).__name__}, not a list")
 
-    by_id = {c.id: c for c in candidates}
+    by_id = {c.id: c for c in ranking_candidates}
     seen: set[int] = set()
     cleaned: list[dict] = []
     for entry in raw_ranked:
@@ -349,7 +350,9 @@ def rank_candidates(
         return fallback
 
     if len(cleaned) < top_n:
-        for c in candidates:
+        ranking_ids = {c.id for c in ranking_candidates}
+        fill_order = ranking_candidates + [c for c in candidates if c.id not in ranking_ids]
+        for c in fill_order:
             if len(cleaned) >= top_n:
                 break
             if c.id in seen:

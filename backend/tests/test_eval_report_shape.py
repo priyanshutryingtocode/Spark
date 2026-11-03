@@ -186,10 +186,10 @@ def test_summary_keeps_every_field(written_report):
 # ------------------------------------------------------------ hard cases
 
 def test_hard_cases_are_listed_per_case_with_no_mean(written_report):
-    """A mean over three briefs is three anecdotes in a trenchcoat."""
+    """A mean over six deliberately difficult briefs would obscure case differences."""
     hard = written_report["summary"]["hard_cases"]
     assert set(hard) == {"case_count", "note", "cases"}
-    assert hard["case_count"] == len(hard["cases"]) == 3
+    assert hard["case_count"] == len(hard["cases"]) == 6
     assert not any(key.startswith("mean_") for key in hard)
     for row in hard["cases"]:
         assert set(row) == {"id", "retrieval_tag_precision_at_k", "topic_overlap_at_k"}
@@ -205,21 +205,16 @@ def test_hard_case_ids_match_the_flagged_briefs(written_report):
 
 # --------------------------------------------------------- case set
 
-def test_golden_set_is_ten_balanced_cases():
-    """Ten cases, one per vertical, spread over as many platforms as possible.
-
-    The set was 15 with Instagram a third of it and Fitness a fifth, so the mean
-    was weighted toward two topics. Ten cases at the per-minute ranking limit
-    also fits one window, which is what makes the run take about a minute.
-    """
+def test_golden_set_is_twenty_five_balanced_cases():
+    """Cover varied topics and platforms while keeping the ranking run bounded."""
     cases = json.loads(DEFAULT_CASES["creator"].read_text(encoding="utf-8"))
-    assert len(cases) == 10
+    assert len(cases) == 25
 
     verticals = {c["expected_tags"][0] for c in cases}
     assert len(verticals) == len(cases), "each case should cover a distinct topic"
 
-    assert len({c["platform"] for c in cases}) >= 7
-    assert sum(1 for c in cases if c["hard"]) == 3
+    assert len({c["platform"] for c in cases if c["platform"] != "Any"}) == 9
+    assert sum(1 for c in cases if c["hard"]) == 6
 
 
 def test_every_case_has_the_fields_the_runner_reads():

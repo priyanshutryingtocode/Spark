@@ -171,10 +171,10 @@ def ensure_indexed(args) -> None:
             f"{args.limit} records.",
         )
 
-    if not embed_only:
+    if not embed_only and not args.reindex:
         with vector_store.get_connection() as conn:
             existing = vector_store.count_records(conn, corpus.table)
-        if existing and not args.reindex:
+        if existing:
             print(f"Found {existing} indexed {corpus.kind} records, "
                   f"skipping re-embedding. Pass --reindex to rebuild.")
             return

@@ -27,6 +27,9 @@ from api.schemas.models import (
     ContextExtractionResponse,
     MatchFeedbackRequest,
     MatchFeedbackResponse,
+    MatchFeedbackListResponse,
+    RunCandidateControlRequest,
+    RunCandidateControlListResponse,
     LookalikeRequest,
     LookalikeResponse,
     MetaResponse,
@@ -36,6 +39,12 @@ from api.schemas.models import (
     SavedMatchListResponse,
     SavedMatchResponse,
     SavedMatchUpdateRequest,
+    SavedListCreateRequest,
+    SavedListEntryCreateRequest,
+    SavedListEntryUpdateRequest,
+    SavedListListResponse,
+    SavedListResponse,
+    SavedListDetailResponse,
 )
 from api.serialization import (
     creator_to_snapshot,
@@ -43,10 +52,12 @@ from api.serialization import (
     run_detail,
     run_list_item,
     saved_match_response,
+    saved_list_response,
+    saved_list_detail_response,
 )
 from api.services.compare_service import compare_runs
 from api.services.context_extractor import extract_product_context
-from api.services.csv_export import build_csv
+from api.services.csv_export import build_csv, build_saved_list_csv
 from src import config, vector_store
 from src.corpora import ALL_KINDS, DEFAULT_KIND, KINDS, dataset_for_record, get_corpus, kind_for_record
 from src.platforms import PLATFORMS
@@ -306,7 +317,28 @@ def create_app(
                 ) from exc
         try:
             brief = payload.brief.to_domain()
-            return manager.submit(brief, payload.params, owner_id=owner_id, corpus=corpus)
+            steering = {}
+            if payload.based_on_run_id:
+                previous = _repository(request).get(payload.based_on_run_id, owner_id=owner_id)
+                if previous is None:
+                    raise _not_found("RUN_NOT_FOUND", "The source run was not found.")
+                if kind_for_record(previous) != corpus.kind or dataset_for_record(previous) != payload.dataset:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail={"code": "INCOMPATIBLE_SOURCE_RUN", "message": "Refinement must use the same panel and data source as its source run."},
+                    )
+                available = {candidate.get("id") for candidate in (previous.get("result") or {}).get("candidates", [])}
+                if not (set(payload.pinned_ids) | set(payload.excluded_ids)).issubset(available):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail={"code": "INVALID_RUN_CONTROL", "message": "A pinned or excluded match was not found in the source run."},
+                    )
+                steering = {
+                    "based_on_run_id": payload.based_on_run_id,
+                    "pinned_ids": payload.pinned_ids,
+                    "excluded_ids": payload.excluded_ids,
+                }
+            return manager.submit(brief, payload.params, owner_id=owner_id, corpus=corpus, steering=steering)
         except JobQueueFullError as exc:
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -466,6 +498,138 @@ def create_app(
         if record is None:
             raise _not_found("SAVED_MATCH_NOT_FOUND", "Saved match not found.")
         return saved_match_response(record)
+
+    @application.get("/api/v1/saved-lists", response_model=SavedListListResponse)
+    def list_saved_lists(request: Request, kind: CorpusKind | None = None):
+        owner_id = current_user_id(request)
+        records = _repository(request).list_saved_lists(owner_id=owner_id, kind=kind)
+        return {"items": [saved_list_response(record) for record in records]}
+
+    @application.post(
+        "/api/v1/saved-lists",
+        response_model=SavedListResponse,
+        status_code=status.HTTP_201_CREATED,
+    )
+    def create_saved_list(payload: SavedListCreateRequest, request: Request):
+        record = _repository(request).create_saved_list(
+            payload.name, payload.kind, owner_id=current_user_id(request),
+        )
+        if record is None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": "SAVED_LIST_EXISTS", "message": "A list with this name already exists."},
+            )
+        return saved_list_response(record)
+
+    @application.get("/api/v1/saved-lists/{list_id}", response_model=SavedListDetailResponse)
+    def get_saved_list(list_id: UUID, request: Request):
+        owner_id = current_user_id(request)
+        repository = _repository(request)
+        record = repository.get_saved_list(list_id, owner_id=owner_id)
+        if record is None:
+            raise _not_found("SAVED_LIST_NOT_FOUND", "Saved list not found.")
+        entries = repository.list_saved_list_entries(list_id, owner_id=owner_id) or []
+        return saved_list_detail_response(record, entries)
+
+    @application.delete("/api/v1/saved-lists/{list_id}", status_code=status.HTTP_204_NO_CONTENT)
+    def delete_saved_list(list_id: UUID, request: Request):
+        if not _repository(request).delete_saved_list(list_id, owner_id=current_user_id(request)):
+            raise _not_found("SAVED_LIST_NOT_FOUND", "Saved list not found.")
+
+    @application.post(
+        "/api/v1/saved-lists/{list_id}/items",
+        response_model=SavedListDetailResponse,
+    )
+    def add_saved_list_item(list_id: UUID, payload: SavedListEntryCreateRequest, request: Request):
+        owner_id = current_user_id(request)
+        repository = _repository(request)
+        entry = repository.add_saved_list_entry(list_id, payload.saved_id, owner_id=owner_id)
+        if entry is None:
+            raise _not_found("SAVED_LIST_ITEM_NOT_FOUND", "List or saved match not found.")
+        if entry.get("error") == "SAVED_LIST_DATASET_MISMATCH":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": entry["error"], "message": "A list can only contain matches from one data source."},
+            )
+        record = repository.get_saved_list(list_id, owner_id=owner_id)
+        if record is None:
+            raise _not_found("SAVED_LIST_NOT_FOUND", "Saved list not found.")
+        entries = repository.list_saved_list_entries(list_id, owner_id=owner_id) or []
+        return saved_list_detail_response(record, entries)
+
+    @application.patch(
+        "/api/v1/saved-lists/{list_id}/items/{saved_id}", response_model=SavedListDetailResponse,
+    )
+    def update_saved_list_item(
+        list_id: UUID, saved_id: UUID, payload: SavedListEntryUpdateRequest, request: Request,
+    ):
+        owner_id = current_user_id(request)
+        repository = _repository(request)
+        entry = repository.update_saved_list_entry(
+            list_id, saved_id, owner_id=owner_id, status=payload.status, note=payload.note,
+        )
+        if entry is None:
+            raise _not_found("SAVED_LIST_ITEM_NOT_FOUND", "Saved match is not in this list.")
+        record = repository.get_saved_list(list_id, owner_id=owner_id)
+        if record is None:
+            raise _not_found("SAVED_LIST_NOT_FOUND", "Saved list not found.")
+        entries = repository.list_saved_list_entries(list_id, owner_id=owner_id) or []
+        return saved_list_detail_response(record, entries)
+
+    @application.delete(
+        "/api/v1/saved-lists/{list_id}/items/{saved_id}", status_code=status.HTTP_204_NO_CONTENT,
+    )
+    def remove_saved_list_item(list_id: UUID, saved_id: UUID, request: Request):
+        if not _repository(request).delete_saved_list_entry(
+            list_id, saved_id, owner_id=current_user_id(request),
+        ):
+            raise _not_found("SAVED_LIST_ITEM_NOT_FOUND", "Saved match is not in this list.")
+
+    @application.get("/api/v1/saved-lists/{list_id}/export.csv")
+    def export_saved_list(list_id: UUID, request: Request):
+        owner_id = current_user_id(request)
+        repository = _repository(request)
+        record = repository.get_saved_list(list_id, owner_id=owner_id)
+        if record is None:
+            raise _not_found("SAVED_LIST_NOT_FOUND", "Saved list not found.")
+        entries = repository.list_saved_list_entries(list_id, owner_id=owner_id) or []
+        csv_name = "".join(char.lower() if char.isalnum() else "-" for char in record["name"]).strip("-")
+        return Response(
+            content=build_saved_list_csv(record["kind"], entries),
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{csv_name or "saved-list"}.csv"'},
+        )
+
+    @application.get("/api/v1/runs/{run_id}/feedback", response_model=MatchFeedbackListResponse)
+    def list_match_feedback(run_id: UUID, request: Request):
+        owner_id = current_user_id(request)
+        records = _repository(request).list_match_feedback(run_id, owner_id=owner_id)
+        if records is None:
+            raise _not_found("RUN_NOT_FOUND", "Run not found.")
+        return {"run_id": run_id, "items": records}
+
+    @application.get("/api/v1/runs/{run_id}/controls", response_model=RunCandidateControlListResponse)
+    def list_candidate_controls(run_id: UUID, request: Request):
+        owner_id = current_user_id(request)
+        records = _repository(request).list_candidate_controls(run_id, owner_id=owner_id)
+        if records is None:
+            raise _not_found("RUN_NOT_FOUND", "Run not found.")
+        return {"run_id": run_id, "items": records}
+
+    @application.post("/api/v1/run-controls", response_model=RunCandidateControlListResponse)
+    def save_candidate_control(payload: RunCandidateControlRequest, request: Request):
+        owner_id = current_user_id(request)
+        repository = _repository(request)
+        run = repository.get(payload.run_id, owner_id=owner_id)
+        if run is None:
+            raise _not_found("RUN_NOT_FOUND", "Run not found.")
+        candidates = (run.get("result") or {}).get("candidates", [])
+        if not any(candidate.get("id") == payload.candidate_id for candidate in candidates):
+            raise _not_found("RUN_MATCH_NOT_FOUND", "Match not found in your run.")
+        repository.save_candidate_control(
+            payload.run_id, payload.candidate_id, run["kind"], payload.action, owner_id=owner_id,
+        )
+        return {"run_id": payload.run_id, "items": repository.list_candidate_controls(payload.run_id, owner_id=owner_id)}
 
     @application.post("/api/v1/match-feedback", response_model=MatchFeedbackResponse)
     def submit_match_feedback(payload: MatchFeedbackRequest, request: Request):

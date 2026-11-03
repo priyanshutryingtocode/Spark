@@ -39,6 +39,16 @@
   align-items: start;
   gap: var(--space-6);
 }
+.saved-list-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: var(--space-4); margin: var(--space-5) 0; padding: var(--space-4); border: 1px solid var(--workspace-edge); background: var(--surface-soft); box-shadow: var(--workspace-edge-light), var(--workspace-edge-shadow); }
+.saved-list-toolbar .brief-field { min-width: 0; gap: var(--space-1); }
+.saved-list-toolbar > .brief-field { flex: 0 1 22rem; }
+.saved-list-actions, .saved-list-create, .saved-workflow-actions, .saved-list-add-control { display: flex; align-items: center; gap: var(--space-2); }
+.saved-list-actions { min-height: 38px; }
+.saved-list-create { flex: 1; min-width: 18rem; justify-content: flex-end; margin-left: auto; }
+.saved-list-create input, .saved-list-add-control select { min-width: 0; }
+.saved-list-add-control { flex: 1; justify-content: flex-end; }
+.saved-list-add-control select { max-width: 14rem; }
+.saved-workflow-actions { flex-wrap: wrap; }
 .saved-match-list { display: grid; gap: var(--space-2); min-width: 0; }
 .saved-match-row { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius); }
 .saved-match-row-active { background: var(--surface-soft); }

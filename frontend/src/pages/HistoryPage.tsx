@@ -6,6 +6,7 @@ import { EmptyState } from "../components/EmptyState";
 import { ErrorNote, NOTE_TITLES } from "../components/SystemNote";
 import { PageIntro } from "../components/PageIntro";
 import { ResultList } from "../components/ResultList";
+import { MatchDetailsDialog } from "../components/MatchDetailsDialog";
 import { Icon } from "../components/Icon";
 import { Skeleton } from "../components/Skeleton";
 import { RunContext } from "../components/RunContext";
@@ -17,7 +18,7 @@ import { useEffect } from "react";
 import { PANELS, panelPath, useCorpus } from "../panels";
 import { useRuns } from "../hooks/useRuns";
 import { formatDay } from "../format";
-import type { RunDetail } from "../types";
+import type { MatchFeedback, MatchFeedbackListResponse, MatchFeedbackReason, MatchRating, RunDetail } from "../types";
 
 export function HistoryPage() {
   const kind = useCorpus();
@@ -28,6 +29,10 @@ export function HistoryPage() {
   // had no such guard, so opening A then B quickly could land A's slower
   // response on top of B.
   const [openRunId, setOpenRunId] = useState<string | null>(null);
+  const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
+  const [feedbackByMatch, setFeedbackByMatch] = useState<Record<string, MatchFeedback>>({});
+  const [feedbackSaving, setFeedbackSaving] = useState(false);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
 
   const detail = useResource<RunDetail>(
     (signal) => api.getRun(openRunId!, { signal }),
@@ -42,13 +47,31 @@ export function HistoryPage() {
   // render itself; the id is cleared below once React is past it.
   const loaded = detail.data;
   const selected = loaded?.kind === kind ? loaded : null;
-  useEffect(() => setOpenRunId(null), [kind]);
+  useEffect(() => {
+    setOpenRunId(null);
+    setSelectedMatchId(null);
+  }, [kind]);
+
+  const feedback = useResource<MatchFeedbackListResponse>(
+    (signal) => api.listMatchFeedback(selected!.run_id, { signal }),
+    [selected?.run_id],
+    { enabled: Boolean(selected?.run_id), fallbackError: "Could not load feedback for this run." },
+  );
 
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   // Delete had no in-flight state, so a double-click sent two DELETEs and the
   // second one raced the row out of the list it had already filtered.
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const selectedEntry = selected?.ranked.find((entry) => entry.id === selectedMatchId);
+  const selectedCandidate = selectedEntry
+    ? selected?.candidates.find((candidate) => candidate.id === selectedEntry.id)
+    : undefined;
+  const feedbackKey = selected && selectedEntry ? `${selected.run_id}:${selectedEntry.id}` : "";
+  const persistedFeedback = feedback.data?.run_id === selected?.run_id
+    ? feedback.data?.items.find((item) => item.candidate_id === selectedEntry?.id)
+    : undefined;
+  const selectedFeedback = feedbackByMatch[feedbackKey] ?? persistedFeedback;
 
   async function deleteRun(runId: string) {
     if (deletingId) return;
@@ -73,6 +96,20 @@ export function HistoryPage() {
     void api.downloadRun(selected!.run_id)
       .catch((caught) => setExportError(caught instanceof ApiError ? caught.message : "Could not export the run."))
       .finally(() => setExporting(false));
+  }
+
+  async function submitFeedback(rating: MatchRating, reason?: MatchFeedbackReason) {
+    if (!selected || !selectedEntry || feedbackSaving) return;
+    setFeedbackSaving(true);
+    setFeedbackError(null);
+    try {
+      const result = await api.submitMatchFeedback(selected.run_id, selectedEntry.id, rating, reason ?? "");
+      setFeedbackByMatch((current) => ({ ...current, [feedbackKey]: result }));
+    } catch (caught) {
+      setFeedbackError(caught instanceof ApiError ? caught.message : "Could not record your feedback.");
+    } finally {
+      setFeedbackSaving(false);
+    }
   }
 
   return (
@@ -104,7 +141,7 @@ export function HistoryPage() {
             {!isLoading && !items.length && <div className="empty-ledger"><p>No past searches yet.</p><Link to={panelPath(kind)}>Run a match <Icon name="arrow-right" size={13} /></Link></div>}
             {items.map((item) => (
               <article className={`history-row ${selected?.run_id === item.run_id ? "history-row-active" : ""}`} key={item.run_id}>
-                <button className="history-open" type="button" aria-current={openRunId === item.run_id ? "true" : undefined} onClick={() => setOpenRunId(item.run_id)}>
+                <button className="history-open" type="button" aria-current={openRunId === item.run_id ? "true" : undefined} onClick={() => { setOpenRunId(item.run_id); setSelectedMatchId(null); setFeedbackError(null); }}>
                   {/* The goal first: it is what the list is scanned for. The date
                       was above it, in the largest type, and it was the least
                       important thing in the row. */}
@@ -151,7 +188,22 @@ export function HistoryPage() {
               />
               <WarningBanner warnings={selected.warnings} />
               <SummaryMetrics summary={selected.summary} compact />
-              <ResultList kind={kind} run={selected} />
+              <ResultList kind={kind} run={selected} selectedId={selectedEntry?.id} onSelect={(id) => { setSelectedMatchId(id); setFeedbackError(null); }} />
+              {selectedEntry && selectedCandidate && (
+                <MatchDetailsDialog
+                  kind={selected.kind}
+                  dataset={selected.dataset ?? "synthetic"}
+                  candidate={selectedCandidate}
+                  entry={selectedEntry}
+                  feedbackRating={selectedFeedback?.rating ?? null}
+                  feedbackReason={selectedFeedback?.reason ?? ""}
+                  feedbackSaving={feedbackSaving}
+                  feedbackLoading={feedback.loading && feedback.data?.run_id !== selected.run_id}
+                  feedbackError={feedbackError ?? (selectedFeedback ? null : feedback.error)}
+                  onFeedback={(rating, reason) => void submitFeedback(rating, reason)}
+                  onClose={() => setSelectedMatchId(null)}
+                />
+              )}
             </>
           )}
           {!detail.loading && !selected && (

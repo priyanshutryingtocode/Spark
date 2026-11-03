@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { AuthProvider } from "./auth/AuthProvider";
@@ -5,14 +7,15 @@ import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { BackendProvider } from "./backend/BackendProvider";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Layout } from "./components/Layout";
-import { ComparePage } from "./pages/ComparePage";
-import { HistoryPage } from "./pages/HistoryPage";
-import { LoginPage } from "./pages/LoginPage";
-import { LandingPage } from "./pages/LandingPage";
-import { SearchPage } from "./pages/SearchPage";
-import { SavedMatchesPage } from "./pages/SavedMatchesPage";
 import { PAGES, PANELS, panelPath } from "./panels";
 import "./styles.css";
+
+const ComparePage = lazy(() => import("./pages/ComparePage").then(({ ComparePage: page }) => ({ default: page })));
+const HistoryPage = lazy(() => import("./pages/HistoryPage").then(({ HistoryPage: page }) => ({ default: page })));
+const LoginPage = lazy(() => import("./pages/LoginPage").then(({ LoginPage: page }) => ({ default: page })));
+const LandingPage = lazy(() => import("./pages/LandingPage").then(({ LandingPage: page }) => ({ default: page })));
+const SearchPage = lazy(() => import("./pages/SearchPage").then(({ SearchPage: page }) => ({ default: page })));
+const SavedMatchesPage = lazy(() => import("./pages/SavedMatchesPage").then(({ SavedMatchesPage: page }) => ({ default: page })));
 
 export function App() {
   return (
@@ -21,9 +24,9 @@ export function App() {
         <BrowserRouter>
           <ErrorBoundary>
             <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/signup" element={<LoginPage initialMode="signup" />} />
+              <Route path="/" element={<LazyPage><LandingPage /></LazyPage>} />
+              <Route path="/login" element={<LazyPage><LoginPage /></LazyPage>} />
+              <Route path="/signup" element={<LazyPage><LoginPage initialMode="signup" /></LazyPage>} />
               <Route element={<ProtectedRoute />}>
                 <Route element={<Layout />}>
                   {/* Panel pages have shareable URLs; bare panel paths redirect to Search. */}
@@ -53,8 +56,16 @@ export function App() {
 }
 
 function PageFor({ slug }: { slug: (typeof PAGES)[number]["slug"] }) {
-  if (slug === "saved") return <SavedMatchesPage />;
-  if (slug === "history") return <HistoryPage />;
-  if (slug === "compare") return <ComparePage />;
-  return <SearchPage />;
+  return (
+    <LazyPage>
+      {slug === "saved" ? <SavedMatchesPage />
+        : slug === "history" ? <HistoryPage />
+          : slug === "compare" ? <ComparePage />
+            : <SearchPage />}
+    </LazyPage>
+  );
+}
+
+function LazyPage({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<div className="route-loading" role="status">Loading page…</div>}>{children}</Suspense>;
 }

@@ -1,7 +1,7 @@
 [
     {
         "id": "sustainable-fashion",
-        "goal": "a thrifted-vintage clothing label for Gen Z who care about slow fashion and low-waste packaging",
+        "goal": "a pre-loved clothing label for Gen Z customers looking for less waste and everyday packaging that feels considered",
         "platform": "Any",
         "audience": "",
         "vibe": "",
@@ -31,7 +31,7 @@
     },
     {
         "id": "fitness-tiktok",
-        "goal": "an at-home strength training app for busy millennials who want to build a gym habit without ever leaving the house",
+        "goal": "a progressive at-home movement app for busy adults who want to build a consistent routine without commuting to a studio",
         "platform": "TikTok",
         "audience": "",
         "vibe": "",
@@ -60,7 +60,7 @@
     },
     {
         "id": "food-tiktok",
-        "goal": "fast, satisfying, easy-to-follow recipes for home cooks who want dinner on the table in twenty minutes",
+        "goal": "quick weeknight dishes for home cooks who want dinner on the table in twenty minutes",
         "platform": "TikTok",
         "audience": "",
         "vibe": "",
@@ -286,5 +286,156 @@
                 "India"
             ]
         }
+    },
+    {
+        "id": "interiors-pinterest",
+        "goal": "calm, practical home transformations for people making better use of small living spaces",
+        "platform": "Pinterest",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["interiors", "renovation", "plants"],
+        "hard": false,
+        "expected_audience": {"age": ["25-34", "35-44"], "gender": "any", "countries": ["USA", "UK", "France"]}
+    },
+    {
+        "id": "salon-snapchat",
+        "goal": "quick, approachable beauty routines for young women exploring healthier hair and everyday self-care",
+        "platform": "Snapchat",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["salon", "hair growth", "clean beauty"],
+        "hard": false,
+        "expected_audience": {"age": ["18-24", "25-34"], "gender": "female", "countries": ["USA", "UK", "India"]}
+    },
+    {
+        "id": "career-threads",
+        "goal": "useful advice for early-career professionals learning to lead projects and work with confidence",
+        "platform": "Threads",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["career", "leadership", "productivity"],
+        "hard": false,
+        "expected_audience": {"age": ["25-34", "35-44"], "gender": "any", "countries": ["USA", "UK", "India"]}
+    },
+    {
+        "id": "marketing-linkedin",
+        "goal": "practical go-to-market lessons for small teams building awareness and finding their first customers",
+        "platform": "LinkedIn",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["marketing", "startups", "sales"],
+        "hard": false,
+        "expected_audience": {"age": ["25-34", "35-44"], "gender": "any", "countries": ["USA", "UK", "Germany"]}
+    },
+    {
+        "id": "illustration-pinterest",
+        "goal": "visual art lessons that help beginners develop a personal style and build a daily creative practice",
+        "platform": "Pinterest",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["illustration", "watercolor", "sketches"],
+        "hard": false,
+        "expected_audience": {"age": ["18-24", "25-34"], "gender": "any", "countries": ["USA", "UK", "France"]}
+    },
+    {
+        "id": "evs-tiktok-hard",
+        "goal": "clear explainers on the running costs and charging trade-offs of switching from petrol transport for city commuters",
+        "platform": "TikTok",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["EVs", "cars", "reviews"],
+        "hard": true,
+        "expected_audience": {"age": ["25-34", "35-44"], "gender": "any", "countries": ["USA", "UK", "Germany"]}
+    },
+    {
+        "id": "plants-instagram",
+        "goal": "simple weekend projects for turning apartments and balconies into greener, more welcoming spaces",
+        "platform": "Instagram",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["plants", "DIY", "renovation"],
+        "hard": false,
+        "expected_audience": {"age": ["25-34", "35-44"], "gender": "any", "countries": ["USA", "UK", "Australia"]}
+    },
+    {
+        "id": "espresso-instagram-hard",
+        "goal": "short visual tutorials on getting a balanced morning cup, choosing roast levels and improving milk texture at home",
+        "platform": "Instagram",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["espresso", "brewing", "latte art"],
+        "hard": true,
+        "expected_audience": {"age": ["25-34", "35-44"], "gender": "any", "countries": ["USA", "UK", "Italy"]}
+    },
+    {
+        "id": "history-youtube",
+        "goal": "engaging stories that connect overlooked events to the way people live today",
+        "platform": "YouTube",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["history", "research", "storytelling"],
+        "hard": true,
+        "note": "HARD: describes historical storytelling without using the expected topic tags.",
+        "expected_audience": {"age": ["25-34", "35-44"], "gender": "any", "countries": ["USA", "UK", "Germany"]}
+    },
+    {
+        "id": "mindfulness-threads",
+        "goal": "grounded reflections and small daily practices for people trying to feel less overwhelmed",
+        "platform": "Threads",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["mindfulness", "habits", "wellness"],
+        "hard": false,
+        "expected_audience": {"age": ["25-34", "35-44"], "gender": "female", "countries": ["USA", "UK", "Australia"]}
+    },
+    {
+        "id": "piano-twitch",
+        "goal": "live music sessions where viewers can request familiar songs and watch the recording process",
+        "platform": "Twitch",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["piano", "covers", "production"],
+        "hard": false,
+        "expected_audience": {"age": ["18-24", "25-34"], "gender": "any", "countries": ["USA", "UK", "India"]}
+    },
+    {
+        "id": "parenting-snapchat",
+        "goal": "warm, funny moments and useful ideas for parents navigating busy family life",
+        "platform": "Snapchat",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["toddlers", "family", "activities"],
+        "hard": false,
+        "expected_audience": {"age": ["25-34", "35-44"], "gender": "female", "countries": ["USA", "UK", "Canada"]}
+    },
+    {
+        "id": "motorcycles-youtube",
+        "goal": "weekend road-trip videos with practical advice on customizing and maintaining a bike",
+        "platform": "YouTube",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["motorcycles", "gear", "mods"],
+        "hard": false,
+        "expected_audience": {"age": ["25-34", "35-44"], "gender": "male", "countries": ["USA", "UK", "Germany"]}
+    },
+    {
+        "id": "architecture-pinterest",
+        "goal": "inspiring building design and city spaces, with details people can use when planning their own homes",
+        "platform": "Pinterest",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["architecture", "interiors", "landscape"],
+        "hard": false,
+        "expected_audience": {"age": ["25-34", "35-44"], "gender": "any", "countries": ["USA", "UK", "Germany"]}
+    },
+    {
+        "id": "fiction-threads",
+        "goal": "thoughtful conversations about memorable novels, reading habits and the ideas behind a story",
+        "platform": "Threads",
+        "audience": "",
+        "vibe": "",
+        "expected_tags": ["fiction", "authors", "reading"],
+        "hard": false,
+        "expected_audience": {"age": ["25-34", "35-44"], "gender": "any", "countries": ["USA", "UK", "Canada"]}
     }
 ]

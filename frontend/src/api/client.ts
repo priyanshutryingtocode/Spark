@@ -4,6 +4,7 @@ import type {
   Comparison,
   MatchJob,
   MatchFeedback,
+  MatchFeedbackListResponse,
   MatchRating,
   LookalikeResponse,
   MatchParams,
@@ -12,9 +13,15 @@ import type {
   RunListResponse,
   SavedMatch,
   SavedMatchListResponse,
+  SavedList,
+  SavedListDetail,
+  SavedListListResponse,
+  SavedListStatus,
   CorpusKind,
   DatasetMode,
   ProductContextExtraction,
+  RunCandidateAction,
+  RunCandidateControlListResponse,
 } from "../types";
 
 const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
@@ -169,10 +176,17 @@ export const api = {
     if (dataset) query.set("dataset", dataset);
     return request<Meta>(`/api/v1/meta?${query.toString()}`, undefined, options);
   },
-  createMatchJob: (brief: Brief, params: MatchParams, kind: CorpusKind, options?: RequestOptions, dataset: DatasetMode = "synthetic") =>
+  createMatchJob: (
+    brief: Brief,
+    params: MatchParams,
+    kind: CorpusKind,
+    options?: RequestOptions,
+    dataset: DatasetMode = "synthetic",
+    steering?: { based_on_run_id: string; pinned_ids: number[]; excluded_ids: number[] },
+  ) =>
     request<MatchJob>("/api/v1/match-jobs", {
       method: "POST",
-      body: JSON.stringify({ brief, params, kind, dataset }),
+      body: JSON.stringify({ brief, params, kind, dataset, ...steering }),
     }, options),
   extractProductContext: (text: string, kind: CorpusKind, options?: RequestOptions) =>
     request<ProductContextExtraction>("/api/v1/product-context/extract", {
@@ -204,6 +218,35 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(update),
     }, options),
+  listSavedLists: (kind: CorpusKind, options?: RequestOptions) =>
+    request<SavedListListResponse>(`/api/v1/saved-lists?kind=${kind}`, undefined, options),
+  createSavedList: (name: string, kind: CorpusKind, options?: RequestOptions) =>
+    request<SavedList>("/api/v1/saved-lists", {
+      method: "POST",
+      body: JSON.stringify({ name, kind }),
+    }, options),
+  getSavedList: (listId: string, options?: RequestOptions) =>
+    request<SavedListDetail>(`/api/v1/saved-lists/${listId}`, undefined, options),
+  addSavedListItem: (listId: string, savedId: string, options?: RequestOptions) =>
+    request<SavedListDetail>(`/api/v1/saved-lists/${listId}/items`, {
+      method: "POST",
+      body: JSON.stringify({ saved_id: savedId }),
+    }, options),
+  updateSavedListItem: (
+    listId: string,
+    savedId: string,
+    update: { status?: SavedListStatus; note?: string },
+    options?: RequestOptions,
+  ) => request<SavedListDetail>(`/api/v1/saved-lists/${listId}/items/${savedId}`, {
+    method: "PATCH",
+    body: JSON.stringify(update),
+  }, options),
+  removeSavedListItem: (listId: string, savedId: string, options?: RequestOptions) =>
+    request<void>(`/api/v1/saved-lists/${listId}/items/${savedId}`, { method: "DELETE" }, options),
+  deleteSavedList: (listId: string, options?: RequestOptions) =>
+    request<void>(`/api/v1/saved-lists/${listId}`, { method: "DELETE" }, options),
+  downloadSavedList: (listId: string, filename: string) =>
+    downloadFile(`/api/v1/saved-lists/${listId}/export.csv`, filename),
   submitMatchFeedback: (
     runId: string,
     candidateId: number,
@@ -214,6 +257,15 @@ export const api = {
     method: "POST",
     body: JSON.stringify({ run_id: runId, candidate_id: candidateId, rating, reason }),
   }, options),
+  listMatchFeedback: (runId: string, options?: RequestOptions) =>
+    request<MatchFeedbackListResponse>(`/api/v1/runs/${runId}/feedback`, undefined, options),
+  listRunControls: (runId: string, options?: RequestOptions) =>
+    request<RunCandidateControlListResponse>(`/api/v1/runs/${runId}/controls`, undefined, options),
+  saveRunControl: (runId: string, candidateId: number, action: RunCandidateAction | "none", options?: RequestOptions) =>
+    request<RunCandidateControlListResponse>("/api/v1/run-controls", {
+      method: "POST",
+      body: JSON.stringify({ run_id: runId, candidate_id: candidateId, action }),
+    }, options),
   findLookalikes: (kind: CorpusKind, candidateId: number, dataset: DatasetMode = "synthetic", options?: RequestOptions) =>
     request<LookalikeResponse>("/api/v1/lookalikes", {
       method: "POST",

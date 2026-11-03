@@ -142,6 +142,11 @@
 
   /* 40px of top padding and 80px of bottom is a lot of scroll on a phone. */
   .page-content { padding-top: var(--space-5); padding-bottom: var(--space-8); }
+  .saved-list-toolbar { align-items: stretch; flex-direction: column; }
+  .saved-list-toolbar > * { width: 100%; }
+  .saved-list-actions, .saved-list-create { justify-content: flex-start; flex-wrap: wrap; }
+  .saved-list-create input { flex: 1; }
+  .saved-list-add-control { justify-content: flex-start; }
 
   /* Free text in a non-wrapping flex row: a pasted URL or a long unbroken token
      pushed these rows past the viewport, because a flex item's default
