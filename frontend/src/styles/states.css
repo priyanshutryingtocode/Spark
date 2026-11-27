@@ -43,20 +43,40 @@
 .auth-message { color: var(--signal); }
 .auth-error { color: var(--danger); }
 .auth-loading { display: grid; min-height: 100vh; place-items: center; color: var(--muted); }
-.backend-gate { display: grid; min-height: calc(100vh - 150px); place-items: center; padding: var(--space-4) 0 var(--space-9); }
-.backend-gate-panel {
-  width: min(100%, 520px);
-  padding: var(--space-8);
-  border: 1px solid var(--rule);
-  border-top: 2px solid var(--signal);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-soft) 100%);
-  box-shadow: var(--edge-highlight), var(--shadow-3);
+.backend-gate { display: grid; grid-template-rows: auto 1fr auto; min-height: 100vh; padding: 0 clamp(24px, 5vw, 64px); }
+.backend-gate-header, .backend-gate-footer { display: flex; width: min(100%, 1240px); align-items: center; justify-content: space-between; gap: var(--space-4); margin-inline: auto; }
+.backend-gate-header { min-height: 88px; border-bottom: 1px solid var(--rule); }
+.backend-gate-brand { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text); font-family: var(--font-editorial); font-size: 1.6rem; text-decoration: none; }
+.backend-gate-brand img { display: block; width: 30px; height: 30px; object-fit: contain; }
+.backend-gate-edition, .backend-gate-footer { color: var(--muted); font-size: var(--text-xs); }
+.backend-gate-edition { font-family: var(--font-mono); font-size: var(--text-2xs); letter-spacing: .1em; text-transform: uppercase; }
+.backend-gate-main { display: flex; width: min(100%, 920px); flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; padding: clamp(64px, 12vh, 132px) 0; text-align: center; }
+.backend-gate-main .eyebrow { margin-bottom: var(--space-5); color: var(--signal-dim); letter-spacing: .14em; }
+.backend-gate-main h1 { max-width: 14ch; margin: 0; color: var(--text); font-family: var(--font-editorial); font-size: clamp(3.25rem, 7vw, 6rem); font-weight: 350; letter-spacing: -.045em; line-height: .98; }
+.backend-gate-copy { max-width: 54ch; margin: var(--space-5) 0 0; color: var(--muted-strong); font-size: clamp(var(--text-base), 2vw, var(--text-lg)); line-height: 1.7; }
+.backend-gate-button { min-width: 190px; min-height: 48px; margin-top: var(--space-7); padding-inline: var(--space-6); }
+.backend-gate-status { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-4) 0 0; color: var(--muted); font-size: var(--text-sm); }
+.backend-gate-status::before { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: var(--signal); content: ""; }
+.backend-gate-status-error { color: var(--danger); }
+.backend-gate-status-error::before { background: var(--danger); }
+.backend-gate-footer { min-height: 64px; border-top: 1px solid var(--rule); font-size: var(--text-2xs); }
+.backend-gate-footer > span:last-child { display: inline-flex; align-items: center; gap: var(--space-2); }
+.backend-gate-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.backend-gate-dot-waking { background: var(--signal); animation: backend-pulse 1.1s ease-in-out infinite; }
+.backend-gate-dot-online { background: var(--signal); }
+.backend-gate-dot-error { background: var(--danger); }
+.backend-gate-button:focus-visible { outline: 2px solid var(--signal-focus); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .backend-gate { padding-inline: 22px; }
+  .backend-gate-header { min-height: 72px; }
+  .backend-gate-edition { max-width: 14ch; text-align: right; line-height: 1.5; }
+  .backend-gate-main { align-items: flex-start; padding-block: 72px; text-align: left; }
+  .backend-gate-main .eyebrow { margin-bottom: var(--space-4); }
+  .backend-gate-main h1 { max-width: 10ch; font-size: clamp(3rem, 13vw, 4.5rem); }
+  .backend-gate-copy { margin-top: var(--space-4); font-size: var(--text-base); }
+  .backend-gate-footer { min-height: 58px; }
 }
-.backend-gate-panel h1 { margin: 0; color: var(--text); font-size: var(--text-display); letter-spacing: -.04em; }
-.backend-gate-copy { margin: var(--space-3) 0 var(--space-5); color: var(--muted); font-size: var(--text-sm); }
-.backend-gate-button { width: 100%; min-height: 2.75rem; }
-.backend-gate-status { margin: var(--space-3) 0 0; color: var(--muted); font-size: var(--text-xs); }
+@media (prefers-reduced-motion: reduce) { .backend-gate-dot-waking { animation: none; } }
 .empty-state {
   display: grid;
   justify-items: center;

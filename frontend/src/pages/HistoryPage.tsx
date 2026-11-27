@@ -188,6 +188,13 @@ export function HistoryPage() {
               />
               <WarningBanner warnings={selected.warnings} />
               <SummaryMetrics summary={selected.summary} compact />
+              <div className="result-list-heading">
+                <div>
+                  <span className="eyebrow">Shortlist</span>
+                  <h2>Ranked matches</h2>
+                </div>
+                <span>{selected.ranked.length} profiles</span>
+              </div>
               <ResultList kind={kind} run={selected} selectedId={selectedEntry?.id} onSelect={(id) => { setSelectedMatchId(id); setFeedbackError(null); }} />
               {selectedEntry && selectedCandidate && (
                 <MatchDetailsDialog

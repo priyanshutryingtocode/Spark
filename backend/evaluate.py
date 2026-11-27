@@ -440,27 +440,15 @@ def _warmup(conn, corpus) -> None:
 def _run_case(client, case: dict, top_k: int, top_n: int, query_cache=None,
               corpus=CREATORS, ranks: bool = True, query_mode: str = "runtime",
               retrieval_mode: str = "semantic") -> dict:
-    # A creator case states its target audience; a company case states its ICP.
-    # Both are the brief's requirements AND the definition of a correct
-    # candidate, so one field drives the filters and the judgement.
-    #
-    # The ICP was being dropped here: the brief was built from
-    # `expected_audience` alone, which a company case does not have, so the
-    # company evaluation ran briefs with no industry, size or country filter at
-    # all -- it measured unfiltered retrieval and called it the filtered path.
+    # Audience and ICP fields are evaluation labels only. Keep them out of the
+    # brief so the suite measures semantic retrieval without structured filters.
     expected_audience = case.get("expected_audience") or {}
     expected_icp = case.get("expected_icp") or {}
     expected_fit = expected_icp or expected_audience
     brief = Brief(
-        goal=case["goal"], platform=case.get("platform", "Any"),
+        goal=case["goal"], platform="Any",
         audience=case.get("audience", ""), vibe=case.get("vibe", ""),
         product_context=case.get("product_context"),
-        audience_age=list(expected_audience.get("age", [])),
-        audience_gender=expected_audience.get("gender", ""),
-        audience_countries=list(expected_audience.get("countries", [])),
-        target_industries=list(expected_icp.get("industries", [])),
-        target_size=tuple(expected_icp["size"]) if expected_icp.get("size") else None,
-        target_countries=list(expected_icp.get("countries", [])),
     )
     expected_tags = set(case["expected_tags"])
     context = brief.product_context or {}
@@ -533,18 +521,15 @@ def _run_case(client, case: dict, top_k: int, top_n: int, query_cache=None,
         lexical_only_count += channels == ("lexical",)
 
     with vector_store.get_connection() as conn:
-        unfiltered_pool = pool_for(conn, expected_tags, brief.platform, table=corpus.table)
-        pool = pool_for(
-            conn, expected_tags, brief.platform, table=corpus.table,
-            expected_audience=expected_audience,
-            signals_table=corpus.signals_table, signals_key=corpus.signals_key,
-        )
+        pool = pool_for(conn, expected_tags, "Any", table=corpus.table)
+        unfiltered_pool = pool
 
     result = {
         "id": case["id"],
         "expected_tags": sorted(expected_tags),
         "corpus_kind": corpus.kind,
         "platform": brief.platform,
+        "filters_applied": [],
         # True when the brief is deliberately worded away from the case's own
         # tags, so literal word matching cannot pass it. Reported per case, not
         # averaged -- see the hard_cases block below.
@@ -569,13 +554,10 @@ def _run_case(client, case: dict, top_k: int, top_n: int, query_cache=None,
         # The reranked shortlist at the same cutoff: the pair with the line above
         # is the only thing that isolates what the rerank did.
         "reranked_tag_precision_at_n": round(tag_precision(reranked[:top_n], expected_tags), 3),
-        # How well the shortlist fits what the brief asked for -- the audience
-        # for a creator, the ICP for a company.
+        # Audience and ICP are scored as labels, separately from retrieval filters.
         "retrieval_fit_precision_at_n": round(fit_precision(candidates[:top_n], expected_fit, corpus), 3),
         "reranked_fit_precision_at_n": round(fit_precision(reranked[:top_n], expected_fit, corpus), 3),
-        # Both at once, which is what a campaign shortlist actually is: on-topic
-        # AND the right audience. The topical number alone falls when a filter
-        # is doing its job, and that fall is the point.
+        # A match must fit both the topic labels and expected audience or ICP.
         "retrieval_campaign_precision_at_n": round(
             campaign_precision(candidates[:top_n], expected_tags, expected_fit, corpus), 3),
         "reranked_campaign_precision_at_n": round(

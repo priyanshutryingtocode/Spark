@@ -27,18 +27,18 @@ const emptyBrief: Brief = {
   vibe: "",
 };
 
-const goalSuggestions: Record<CorpusKind, string[]> = {
+const goalSuggestions: Record<CorpusKind, { label: string; brief: string }[]> = {
   creator: [
-    "a thrifted-vintage clothing label for Gen Z",
-    "budget-friendly travel planning for solo backpackers",
-    "skincare routines for sensitive skin, taught inclusively",
-    "data-driven investing basics for first-time buyers",
+    { label: "Vintage fashion", brief: "a thrifted-vintage clothing label for Gen Z" },
+    { label: "Solo travel", brief: "budget-friendly travel planning for solo backpackers" },
+    { label: "Sensitive skincare", brief: "skincare routines for sensitive skin, taught inclusively" },
+    { label: "First-time investing", brief: "data-driven investing basics for first-time buyers" },
   ],
   prospect: [
-    "warehouse robotics and fleet routing software for mid-size logistics firms",
-    "payroll automation for logistics companies",
-    "compliance tooling for fintech companies expanding into new markets",
-    "field service scheduling software for industrial manufacturers",
+    { label: "Warehouse logistics", brief: "warehouse robotics and fleet routing software for mid-size logistics firms" },
+    { label: "Payroll automation", brief: "payroll automation for logistics companies" },
+    { label: "Fintech compliance", brief: "compliance tooling for fintech companies expanding into new markets" },
+    { label: "Field service software", brief: "field service scheduling software for industrial manufacturers" },
   ],
 };
 
@@ -70,6 +70,7 @@ export function SearchPage() {
   const [suggestedFilters, setSuggestedFilters] = useState<SuggestedFilters>({});
   const [topK, setTopK] = useState(10);
   const [topN, setTopN] = useState(5);
+  const [briefOpen, setBriefOpen] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
@@ -210,6 +211,7 @@ export function SearchPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setBriefOpen(false);
     setHasStarted(true);
     setSelectedMatchId(null);
     setSaveError(null);
@@ -348,10 +350,22 @@ export function SearchPage() {
       {!metaValue && !meta.error && <Skeleton variant="form" />}
 
       {metaValue && (
-        <div className="match-workspace">
-          <aside className="brief-rail">
-            <div className="rail-heading"><span>Brief</span></div>
-            <form className="brief-form" onSubmit={submit}>
+        <div className={`match-workspace ${briefOpen ? "brief-is-open" : "brief-is-collapsed"}`}>
+          <aside className={`brief-rail ${briefOpen ? "" : "brief-rail-collapsed"}`}>
+            <div className="rail-heading">
+              <span>Brief</span>
+              <button
+                className="brief-rail-toggle"
+                type="button"
+                aria-expanded={briefOpen}
+                aria-controls="search-brief-form"
+                onClick={() => setBriefOpen((open) => !open)}
+              >
+                {briefOpen ? "Collapse" : "Edit brief"}
+              </button>
+            </div>
+            {!briefOpen && <p className="brief-rail-summary">{goal.trim() || "Add a description to shape your search."}</p>}
+            <form id="search-brief-form" className="brief-form" hidden={!briefOpen} onSubmit={submit}>
               <div className="brief-fields">
                 <label className="brief-field" htmlFor="goal">
                   <span id="goal-label">What are you promoting?</span>
@@ -370,8 +384,8 @@ export function SearchPage() {
                 {!goal.trim() && (
                   <div className="suggestion-chips" role="group" aria-label="Example briefs">
                     {goalSuggestions[kind].map((suggestion) => (
-                      <button key={suggestion} className="chip" type="button" onClick={() => updateBrief("goal", suggestion)}>
-                        {suggestion}
+                      <button key={suggestion.label} className="chip" type="button" aria-label={suggestion.brief} onClick={() => updateBrief("goal", suggestion.brief)}>
+                        {suggestion.label}
                       </button>
                     ))}
                   </div>
@@ -549,6 +563,13 @@ export function SearchPage() {
                 {comparisonSourceRunId && (
                   <RunChangeSummary comparison={visibleComparison} loading={comparison.loading} error={comparison.error} />
                 )}
+                <div className="result-list-heading">
+                  <div>
+                    <span className="eyebrow">Shortlist</span>
+                    <h2>Ranked matches</h2>
+                  </div>
+                  <span>{runDetail.ranked.length} profiles</span>
+                </div>
                 <ResultList
                   kind={runDetail.kind}
                   run={runDetail}

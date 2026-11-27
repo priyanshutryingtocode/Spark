@@ -4,13 +4,14 @@ import asyncio
 import logging
 import os
 import time
+from html import escape
 from contextlib import asynccontextmanager
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from api.auth import current_user_id
 from api.jobs.manager import JobManager, JobQueueFullError
@@ -198,6 +199,92 @@ def create_app(
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization"],
     )
+
+    @application.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def service_home():
+        app_url = next((origin for origin in origins if origin.startswith("https://")), None)
+        workspace_link = (
+            f'<a class="action action-primary" href="{escape(app_url, quote=True)}">Open Spark</a>'
+            if app_url
+            else ""
+        )
+        return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0e10">
+  <meta name="description" content="Spark matching service for creator and company intelligence.">
+  <title>Spark — Matching service</title>
+  <style>
+    :root {{ color-scheme: dark; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #eef1f2; background: #0c0e10; font-synthesis: none; text-rendering: optimizeLegibility; }}
+    * {{ box-sizing: border-box; }}
+    body {{ min-width: 320px; min-height: 100vh; margin: 0; background: #0c0e10; }}
+    a {{ color: inherit; }}
+    .page {{ display: flex; min-height: 100vh; flex-direction: column; }}
+    .wrap {{ width: min(100% - 48px, 1160px); margin-inline: auto; }}
+    header {{ border-bottom: 1px solid #2d363d; }}
+    .masthead {{ display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 24px; }}
+    .brand {{ color: #f0f1f2; font-family: Georgia, "Times New Roman", serif; font-size: 27px; letter-spacing: -.04em; text-decoration: none; }}
+    .service-label, .eyebrow, .footer-label {{ color: #91a0aa; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }}
+    .service-label {{ display: inline-flex; align-items: center; gap: 10px; }}
+    .service-label::before {{ width: 7px; height: 7px; border-radius: 50%; background: #5eb8f5; content: ""; }}
+    main {{ flex: 1; }}
+    .hero {{ padding-block: clamp(84px, 14vh, 150px) 88px; }}
+    .eyebrow {{ margin: 0 0 24px; color: #5eb8f5; }}
+    h1 {{ max-width: 900px; margin: 0; color: #f0f1f2; font-family: "Newsreader", "Iowan Old Style", Georgia, serif; font-size: clamp(48px, 7.5vw, 88px); font-weight: 400; letter-spacing: -.045em; line-height: .99; text-wrap: balance; }}
+    .lead {{ max-width: 630px; margin: 30px 0 0; color: #b8c0c6; font-size: clamp(16px, 1.8vw, 19px); line-height: 1.7; }}
+    .actions {{ display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }}
+    .action {{ display: inline-flex; min-height: 46px; align-items: center; justify-content: center; padding: 0 18px; border: 1px solid #45515a; color: #e8ecef; font-size: 14px; font-weight: 600; text-decoration: none; transition: background-color 140ms ease, border-color 140ms ease; }}
+    .action:hover {{ border-color: #748693; background: #151a1e; }}
+    .action-primary {{ border-color: #5eb8f5; color: #0c0e10; background: #5eb8f5; }}
+    .action-primary:hover {{ border-color: #8fd0ff; background: #8fd0ff; }}
+    .action:focus-visible {{ outline: 2px solid #8fd0ff; outline-offset: 3px; }}
+    .details {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 26px; border-top: 1px solid #2d363d; }}
+    .detail {{ padding: 20px 24px 20px 0; }}
+    .detail + .detail {{ padding-left: 24px; border-left: 1px solid #2d363d; }}
+    .detail h2 {{ margin: 0; color: #eef1f2; font-size: 15px; font-weight: 600; }}
+    .detail p {{ margin: 8px 0 0; color: #929ca4; font-size: 13px; line-height: 1.6; }}
+    .detail a {{ color: #8fc8ee; text-decoration: none; }}
+    .detail a:hover {{ color: #b2ddf8; text-decoration: underline; text-underline-offset: 3px; }}
+    footer {{ border-top: 1px solid #2d363d; }}
+    .footer-inner {{ display: flex; min-height: 64px; align-items: center; justify-content: space-between; gap: 16px; color: #818b93; font-size: 12px; }}
+    @media (max-width: 640px) {{
+      .wrap {{ width: min(100% - 36px, 1160px); }}
+      .masthead {{ min-height: 66px; }}
+      .service-label {{ font-size: 9px; letter-spacing: .09em; }}
+      .hero {{ padding-block: 78px 64px; }}
+      .eyebrow {{ margin-bottom: 18px; }}
+      h1 {{ font-size: clamp(46px, 13vw, 64px); }}
+      .lead {{ margin-top: 22px; }}
+      .actions {{ margin-top: 26px; }}
+      .details {{ grid-template-columns: 1fr; margin-top: 30px; }}
+      .detail, .detail + .detail {{ padding: 17px 0; border-left: 0; }}
+      .detail + .detail {{ border-top: 1px solid #2d363d; }}
+      .footer-inner {{ min-height: 58px; }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{ *, *::before, *::after {{ scroll-behavior: auto !important; transition-duration: .01ms !important; }} }}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header><div class="wrap masthead"><a class="brand" href="/">Spark</a><span class="service-label">Matching service</span></div></header>
+    <main class="wrap">
+      <section class="hero" aria-labelledby="title">
+        <p class="eyebrow">Creator and company intelligence</p>
+        <h1 id="title">From a rough brief to a shortlist you can defend.</h1>
+        <p class="lead">Spark ranks creator and company matches, with the evidence behind each recommendation. This service powers the Spark workspace.</p>
+        <div class="actions">{workspace_link}<a class="action" href="/docs">API reference</a></div>
+        <div class="details">
+          <section class="detail"><h2>Service status</h2><p>The matching API is responding. For a lightweight health check, visit <a href="/health/live">/health/live</a>.</p></section>
+          <section class="detail"><h2>For developers</h2><p>Explore available endpoints and schemas in the <a href="/docs">API reference</a>.</p></section>
+        </div>
+      </section>
+    </main>
+    <footer><div class="wrap footer-inner"><span>Spark</span><span class="footer-label">Matching API</span></div></footer>
+  </div>
+</body>
+</html>"""
 
     @application.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: RequestValidationError):

@@ -51,49 +51,35 @@ export function Layout() {
             <img className="brand-mark" src="/logo-mark.png" alt="" width={36} height={36} />
             <span className="brand-name">Spark</span>
           </div>
-          {/* A segmented control, not two sets of nav links: the panels are
-           * alternatives, and more nav items imply you can be on both. */}
-          <div
-            className="panel-switch"
-            role="group"
-            aria-label="What to match against"
-            /* The indicator slides between two equal columns, so it needs to know
-               which one is live. */
-            data-active={kind}
-          >
-            {Object.values(PANELS).map((option) => {
-              // The target keeps the current sub-page, so switching panel on
-              // History lands on History rather than dropping to Search.
-              const to = panelPath(option.kind, pageFromPath(location.pathname));
-              // Selected state is computed, not NavLink's `isActive`: NavLink
-              // matches on path prefix, and "/creators/history" does not start
-              // with "/creators/search", so neither toggle lit up on two of the
-              // three pages. `end` would not help either -- the paths are
-              // siblings, not nested.
-              const selected = option.kind === kind;
-              return (
+          <div className="workspace-navigation">
+            <div className="panel-switch" role="group" aria-label="What to match against" data-active={kind}>
+              {Object.values(PANELS).map((option) => {
+                const to = panelPath(option.kind, pageFromPath(location.pathname));
+                const selected = option.kind === kind;
+                return (
+                  <NavLink
+                    key={option.kind}
+                    to={to}
+                    className={selected ? "panel-toggle active" : "panel-toggle"}
+                    aria-current={selected ? "true" : undefined}
+                  >
+                    {option.label}
+                  </NavLink>
+                );
+              })}
+            </div>
+            <nav className="main-nav" aria-label="Primary navigation" data-active={pageFromPath(location.pathname)}>
+              {PAGES.map((page) => (
                 <NavLink
-                  key={option.kind}
-                  to={to}
-                  className={selected ? "panel-toggle active" : "panel-toggle"}
-                  aria-current={selected ? "true" : undefined}
+                  key={page.slug}
+                  to={panelPath(kind, page.slug)}
+                  className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}
                 >
-                  {option.label}
+                  {page.label}
                 </NavLink>
-              );
-            })}
+              ))}
+            </nav>
           </div>
-          <nav className="main-nav" aria-label="Primary navigation" data-active={pageFromPath(location.pathname)}>
-            {PAGES.map((page) => (
-              <NavLink
-                key={page.slug}
-                to={panelPath(kind, page.slug)}
-                className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}
-              >
-                {page.label}
-              </NavLink>
-            ))}
-          </nav>
           <div className="account-slot">
             {isConfigured && user && <AccountMenu user={user} signOut={signOut} />}
           </div>

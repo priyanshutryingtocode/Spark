@@ -2,7 +2,7 @@
    whole app: tokens < base < components < utilities. Before this, precedence came
    from line order in one 490-line file, so moving a rule silently changed what
    won -- `.summary-item dd` had to be declared twice purely to sit later. */
-@layer tokens, base, components, utilities;
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap");
 
 @import "./styles/tokens.css" layer(tokens);
 @import "./styles/base.css" layer(base);
@@ -17,4 +17,7 @@
 @import "./styles/compare.css" layer(components);
 @import "./styles/responsive.css" layer(components);
 @import "./styles/visual-system.css" layer(components);
+@import "./styles/workspace-polish.css" layer(components);
 @import "./styles/utilities.css" layer(utilities);
+
+@layer tokens, base, components, utilities;
