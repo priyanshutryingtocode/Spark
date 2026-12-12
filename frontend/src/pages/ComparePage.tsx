@@ -50,11 +50,29 @@ export function ComparePage() {
     }
   }
 
-  if (loading) return <Skeleton variant="ledger" label="Loading saved matches to compare" />;
+  if (loading) {
+    return (
+      <section className="page-section">
+        <PageIntro
+          variant="compact"
+          eyebrow="Workspace / Compare"
+          title="Compare saved matches"
+          description={`Review two saved ${panel.plural} side by side.`}
+        />
+        <Skeleton variant="ledger" label="Loading saved matches to compare" />
+      </section>
+    );
+  }
 
   if (saved.error) {
     return (
       <section className="page-section">
+        <PageIntro
+          variant="compact"
+          eyebrow="Workspace / Compare"
+          title="Compare saved matches"
+          description={`Review two saved ${panel.plural} side by side.`}
+        />
         <ErrorNote
           title={NOTE_TITLES.archive}
           action={<button className="btn btn-ghost" type="button" onClick={saved.retry}>Retry</button>}

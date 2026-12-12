@@ -295,8 +295,9 @@ export function SavedMatchesPage() {
               );
             })}
           </section>
-          {selected && (
-            <div className="saved-detail-column">
+          <div className="saved-detail-column">
+            {selected ? (
+              <>
               <MatchDetailsPanel
                 kind={selected.kind}
                 dataset={selected.dataset ?? "synthetic"}
@@ -343,8 +344,16 @@ export function SavedMatchesPage() {
                 {workflowError && <p className="saved-workflow-error" role="alert">{workflowError}</p>}
                 {listError && <p className="saved-workflow-error" role="alert">{listError}</p>}
               </section>
-            </div>
-          )}
+              </>
+            ) : (
+              <EmptyState
+                icon="bookmark"
+                index="SELECT"
+                title="Choose a saved match"
+                body="Select an item from the list to review its profile evidence and update its progress."
+              />
+            )}
+          </div>
         </div>
       )}
       <div className="saved-match-footer">

@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "../auth/AuthProvider";
 import { PAGES, PANELS, pageFromPath, panelPath, useCorpus } from "../panels";
 import { AccountMenu } from "./AccountMenu";
+import { Icon } from "./Icon";
 
 export function Layout() {
   const { user, signOut, isConfigured } = useAuth();
@@ -11,6 +12,7 @@ export function Layout() {
   const mainRef = useRef<HTMLElement>(null);
   const isFirstRender = useRef(true);
   const kind = useCorpus();
+  const page = pageFromPath(location.pathname);
 
   useEffect(() => {
     /* Nothing announced a page change. Focusing <main> also puts the next Tab
@@ -42,16 +44,34 @@ export function Layout() {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className="topbar">
-        <div className="topbar-inner">
-          <div className="brand-lockup">
+      <aside className="app-sidebar" aria-label="Workspace navigation">
+        <Link className="brand-lockup" to={panelPath(kind, "search")} aria-label="Spark home">
             {/* Decorative: the wordmark beside it already names the product, so an
                 img here would announce "Spark" twice. alt="" is what makes a
                 browser treat it as decoration rather than as a missing label. */}
             <img className="brand-mark" src="/logo-mark.png" alt="" width={36} height={36} />
             <span className="brand-name">Spark</span>
-          </div>
-          <div className="workspace-navigation">
+        </Link>
+        <p className="sidebar-section-label">Workspace</p>
+        <nav className="main-nav" aria-label="Primary navigation" data-active={page}>
+          {PAGES.map((item) => (
+            <NavLink
+              key={item.slug}
+              to={panelPath(kind, item.slug)}
+              className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}
+            >
+              <Icon name={item.slug === "saved" ? "bookmark" : item.slug === "history" ? "history" : item.slug === "compare" ? "compare" : "search"} size={16} />
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+        <div className="sidebar-spacer" />
+        <div className="sidebar-footnote">Creator &amp; company matching</div>
+      </aside>
+      <div className="app-main-shell">
+        <header className="topbar">
+          <div className="topbar-inner">
+            <div className="workspace-navigation">
             <div className="panel-switch" role="group" aria-label="What to match against" data-active={kind}>
               {Object.values(PANELS).map((option) => {
                 const to = panelPath(option.kind, pageFromPath(location.pathname));
@@ -68,17 +88,6 @@ export function Layout() {
                 );
               })}
             </div>
-            <nav className="main-nav" aria-label="Primary navigation" data-active={pageFromPath(location.pathname)}>
-              {PAGES.map((page) => (
-                <NavLink
-                  key={page.slug}
-                  to={panelPath(kind, page.slug)}
-                  className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}
-                >
-                  {page.label}
-                </NavLink>
-              ))}
-            </nav>
           </div>
           <div className="account-slot">
             {isConfigured && user && <AccountMenu user={user} signOut={signOut} />}
@@ -93,6 +102,7 @@ export function Layout() {
          * a second copy of that fact is the copy that can disagree. */}
         <Outlet />
       </main>
+      </div>
     </div>
   );
 }

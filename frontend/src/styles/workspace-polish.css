@@ -325,3 +325,226 @@ input:focus, select:focus, textarea:focus { background: #111518; box-shadow: non
   .app-shell .page-content { padding: var(--space-4) 18px var(--space-6); }
   .app-shell .page-intro h1 { font-size: clamp(1.8rem, 9vw, 2.25rem); }
 }
+
+/* Shared workbench anatomy: a compact source list beside a more spacious
+   reading pane, with the same balance in history and saved matches. */
+.app-shell .history-layout,
+.app-shell .saved-matches-layout {
+  grid-template-columns: minmax(17rem, .88fr) minmax(0, 1.72fr);
+  gap: clamp(var(--space-5), 3.2vw, var(--space-8));
+}
+.app-shell .history-detail,
+.app-shell .saved-detail-column { min-height: 280px; }
+.app-shell .history-detail > .empty-state,
+.app-shell .saved-detail-column > .empty-state {
+  min-height: 280px;
+  padding: var(--space-6);
+  border: 0;
+  border-block: 1px solid color-mix(in srgb, var(--workspace-rule) 62%, transparent);
+  border-radius: 0;
+  background: transparent;
+}
+
+@media (max-width: 960px) {
+  .app-shell .history-layout,
+  .app-shell .saved-matches-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The workspace frame follows the reference's three zones: persistent
+   navigation, a focused work surface, and a profile inspector when opened. */
+.app-shell {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  align-items: start;
+  min-height: 100dvh;
+}
+.app-sidebar {
+  position: sticky;
+  z-index: 31;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 216px;
+  height: 100dvh;
+  padding: var(--space-5) var(--space-3) var(--space-4) var(--space-4);
+  border-right: 1px solid var(--workspace-rule);
+  background: var(--surface-soft);
+}
+.app-sidebar .brand-lockup { align-self: flex-start; text-decoration: none; }
+.app-sidebar .brand-name { font-size: 1.3rem; }
+.sidebar-section-label {
+  margin: var(--space-5) 0 var(--space-1) var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.app-sidebar .main-nav {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: stretch;
+  gap: var(--space-1);
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.app-sidebar .main-nav::after { display: none; }
+.app-sidebar .nav-link {
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 40px;
+  gap: var(--space-3);
+  padding-inline: var(--space-3);
+  border-radius: 2px;
+}
+.app-sidebar .nav-link.active { color: var(--signal); background: var(--signal-soft); }
+.sidebar-spacer { flex: 1; }
+.sidebar-footnote {
+  padding: var(--space-3) var(--space-2) 0;
+  border-top: 1px solid color-mix(in srgb, var(--workspace-rule) 62%, transparent);
+  color: var(--muted);
+  font-size: var(--text-2xs);
+}
+.app-main-shell { min-width: 0; min-height: 100dvh; }
+.app-main-shell > .topbar { position: sticky; top: 0; z-index: 30; min-height: 64px; padding-inline: clamp(20px, 3vw, 40px); }
+.app-main-shell .topbar-inner {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  width: min(var(--content-width), 100%);
+  min-height: 64px;
+  margin-inline: auto;
+}
+.app-main-shell .workspace-navigation { justify-self: auto; }
+.app-main-shell .account-slot { margin-left: var(--space-4); }
+.app-main-shell .page-content { width: min(var(--content-width), 100%); margin-inline: auto; }
+
+/* Match details open as a right-side inspector, keeping the selected result
+   visible in context and echoing the reference's detail pane. */
+.app-shell .match-profile-dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(440px, calc(100vw - 24px));
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  border-block: 0;
+  border-right: 0;
+  border-left: 1px solid var(--workspace-edge);
+  background: var(--canvas);
+}
+.app-shell .match-profile-dialog::backdrop { background: rgb(4 7 9 / 24%); }
+
+@media (max-width: 760px) {
+  .app-shell { display: block; }
+  .app-sidebar {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: var(--space-2);
+    width: 100%;
+    height: auto;
+    padding: var(--space-3) var(--page-gutter) var(--space-2);
+    border-right: 0;
+    border-bottom: 1px solid var(--workspace-rule);
+  }
+  .app-sidebar .brand-lockup { grid-row: 1; }
+  .sidebar-section-label, .sidebar-spacer, .sidebar-footnote { display: none; }
+  .app-sidebar .main-nav {
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-1);
+    width: 100%;
+  }
+  .app-sidebar .nav-link { justify-content: center; gap: var(--space-2); padding-inline: var(--space-1); }
+  .app-main-shell > .topbar { position: static; min-height: 56px; padding-inline: var(--page-gutter); }
+  .app-main-shell .topbar-inner { min-height: 56px; justify-content: space-between; }
+  .app-main-shell .workspace-navigation { min-width: 0; }
+  .app-main-shell .panel-switch { min-width: 0; }
+  .app-main-shell .account-slot { margin-left: var(--space-2); }
+  .app-shell .page-content { width: 100%; }
+  .app-shell .match-profile-dialog { width: min(440px, 100vw); }
+}
+
+@media (max-width: 420px) {
+  .app-sidebar .nav-link { flex-direction: column; min-height: 48px; gap: 2px; font-size: var(--text-2xs); }
+  .app-sidebar .nav-link .icon { width: 15px; height: 15px; }
+}
+
+/* Keep the History ledger and its selected run on one shared visual rhythm. */
+.app-shell .history-ledger .ledger-heading {
+  min-height: 40px;
+  align-items: center;
+  padding-bottom: var(--space-3);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 550;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+.app-shell .history-detail .run-context {
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: var(--space-4);
+}
+.app-shell .history-detail .run-context > div { min-width: 0; }
+.app-shell .history-detail .run-context .eyebrow {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: .02em;
+}
+.app-shell .history-detail .run-context h2 {
+  max-width: 38ch;
+  font-size: clamp(1.65rem, 2.5vw, 2rem);
+  line-height: 1.16;
+}
+.app-shell .history-detail .summary-strip {
+  align-items: stretch;
+  gap: 0;
+  margin-block: var(--space-3);
+  padding-block: var(--space-3);
+  border-block: 1px solid color-mix(in srgb, var(--workspace-rule) 72%, transparent);
+}
+.app-shell .history-detail .summary-item {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 72px;
+}
+.app-shell .history-detail .summary-item dt { min-height: 1.4em; }
+.app-shell .history-detail .summary-item dd {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-1);
+  margin: 0;
+}
+.app-shell .history-detail .summary-item dd strong { line-height: 1.1; }
+.app-shell .history-detail .summary-item dd span { line-height: 1.35; }
+.app-shell .history-detail .result-list-heading {
+  margin-top: var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--workspace-rule) 62%, transparent);
+}
+.app-shell .history-detail .result-row { align-items: start; }
+
+@media (max-width: 760px) {
+  .app-shell .history-detail .summary-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); }
+  .app-shell .history-detail .summary-item { min-height: 64px; }
+}
+
+@media (max-width: 480px) {
+  .app-shell .history-detail .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
