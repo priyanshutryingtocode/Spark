@@ -372,7 +372,7 @@ def create_app(
             },
             "ranking": {
                 "model": config.GEN_MODEL,
-                "fit_levels": ["strong", "partial", "weak", "unknown"],
+                "fit_levels": ["good", "weak", "unknown"],
             },
             "dataset": selected_dataset,
         }

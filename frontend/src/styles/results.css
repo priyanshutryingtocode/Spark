@@ -181,8 +181,7 @@
 .result-fit-line { display: flex; align-items: center; gap: var(--space-2); }
 .fit-label { color: var(--text); font-size: var(--text-xs); font-weight: 700; }
 .fit-match { margin-left: auto; color: var(--muted-strong); font-family: var(--font-mono); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
-.fit-mark-strong + .fit-label { color: var(--signal); }
-.fit-mark-partial + .fit-label { color: var(--warning); }
+.fit-mark-good + .fit-label { color: var(--signal); }
 .fit-mark-weak + .fit-label { color: var(--danger); }
 .fit-mark-unknown + .fit-label { color: var(--muted-strong); }
 .source-label { color: var(--warning); font-size: var(--text-2xs); line-height: 1.2; }

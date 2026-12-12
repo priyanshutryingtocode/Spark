@@ -250,16 +250,14 @@ Pick the best {top_n} candidates for this brief, using only the ids given
 above.
 
 For each, rate "fit" honestly:
-- "strong": the creator's content and audience genuinely match what the
-  brand asked for
-- "partial": some overlap, but a real compromise (e.g. adjacent content,
-  tone doesn't quite match)
+- "good": the creator's content and audience match the brand's brief well,
+  with direct topical evidence in tags, bio, or content style
 - "weak": this candidate doesn't actually fit the brief -- it was only
   included because nothing better passed the platform filter or ranked
   highly enough in retrieval
 
-Do not write a "weak" candidate up as if it were a strong match. If none of
-the candidates are a strong fit, say so plainly in the rationale (e.g.
+Do not write a "weak" candidate up as if it were a good match. If none of
+the candidates are good fits, say so plainly in the rationale (e.g.
 "no creator on this platform covers what the brand asked for") rather than
 inflating the description. Each rationale should be one sentence, under 20
 words, and specific to this brief.
@@ -273,9 +271,9 @@ as "grounding" entries naming the field and quoting it verbatim. Rules:
 - At most {grounding_count} entries. If more than {grounding_count}
   fields support you, cite the {grounding_count} that matter most rather
   than listing every field that happens to match.
-- A "strong" fit must have at least one grounding entry. If you cannot cite
-  anything, rate it "partial" or "weak" instead of asserting a match.
-- For creators, "strong" also requires a cited topic, bio, or content style
+- A "good" fit must have at least one grounding entry. If you cannot cite
+  anything, rate it "weak" instead of asserting a match.
+- For creators, "good" also requires a cited topic, bio, or content style
   that directly supports the campaign goal. A name or audience statistic alone
   is not content evidence; do not infer a niche from a person's name.
 - Never cite a field for something it does not say. A creator's audience age
@@ -349,7 +347,7 @@ Judge fit purely on how well each company's industry, size and stated needs
 match what the seller asked for. Size is part of the fit, not a footnote: if
 the brief describes a company of a particular scale and a candidate is an
 order of magnitude away from it, that is a real mismatch even when the
-industry matches exactly. Do not upgrade a company to "strong" on industry
+industry matches exactly. Do not upgrade a company to "good" on industry
 alone when its size contradicts the brief.
 Use the product context to understand the offer and intended customer. It is
 not evidence about any candidate and must never be cited as candidate evidence.
@@ -364,14 +362,12 @@ Pick the best {top_n} candidates for this brief, using only the ids given
 above.
 
 For each, rate "fit" honestly:
-- "strong": the company genuinely matches the brief on industry and on the
+- "good": the company genuinely matches the brief on industry and on the
   scale and needs the seller described
-- "partial": the industry or the stated needs overlap, but there is a real
-  compromise (adjacent sector, wrong scale, needs it does not state)
 - "weak": this candidate does not fit the brief -- it was only included
   because nothing better ranked highly enough in retrieval
 
-Do not write a "weak" candidate up as if it were a strong match. If none of
+Do not write a "weak" candidate up as if it were a good match. If none of
 the candidates are a good fit, say so plainly in the rationale (e.g.
 "none of these companies work in this sector at this scale") rather than
 inflating the description. Each rationale should be one sentence, under 20
@@ -386,8 +382,8 @@ as "grounding" entries naming the field and quoting it verbatim. Rules:
 - At most {grounding_count} entries. If more than {grounding_count}
   fields support you, cite the {grounding_count} that matter most rather
   than listing every field that happens to match.
-- A "strong" fit must have at least one grounding entry. If you cannot cite
-  anything, rate it "partial" or "weak" instead of asserting a match.
+- A "good" fit must have at least one grounding entry. If you cannot cite
+  anything, rate it "weak" instead of asserting a match.
 - Never cite a field for something it does not say. A company's tech stack is
   not evidence of its industry, a growth trend is not evidence of budget, and a
   listed need is not evidence that the company is ready to buy.

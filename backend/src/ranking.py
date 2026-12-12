@@ -63,7 +63,7 @@ def _clear_rank_cache() -> None:
     with _rank_cache_lock:
         _rank_cache.clear()
 
-VALID_FIT_LEVELS = {"strong", "partial", "weak"}
+VALID_FIT_LEVELS = {"good", "weak"}
 
 #: The CREATOR rubric's citable fields, kept as module-level names because four
 #: test modules and the API schema docstring reference them. They are the
@@ -91,7 +91,7 @@ def _schema_for(rubric: Rubric) -> dict:
                 "type": "object",
                 "properties": {
                     "id": {"type": "integer"},
-                    "fit": {"type": "string", "enum": ["strong", "partial", "weak"]},
+                    "fit": {"type": "string", "enum": ["good", "weak"]},
                     "rationale": {"type": "string", "maxLength": MAX_RATIONALE_LENGTH},
                     "grounding": {
                         "type": "array",
@@ -142,8 +142,8 @@ def _verify_entry(entry: dict, creator, fit: str, rubric: Rubric = CREATOR_RUBRI
     The model writes the reason; this decides whether it stands. A citation
     survives only if it names a field in the rubric that produced it and quotes
     field's real value, so a client can read every surviving claim as fact
-    rather than as an assertion. A "strong" fit with nothing to stand on is not
-    a strong fit, and a reason with no surviving citation at all is replaced
+    rather than as an assertion. A "good" fit with nothing to stand on is not
+    a good fit, and a reason with no surviving citation at all is replaced
     rather than shown unsupported.
     """
     grounding: list[dict] = []
@@ -175,7 +175,7 @@ def _verify_entry(entry: dict, creator, fit: str, rubric: Rubric = CREATOR_RUBRI
         # Nothing the model said could be checked.
         return {
             "id": creator.id,
-            "fit": "weak" if fit == "weak" else "partial",
+            "fit": "weak" if fit == "weak" else "unknown",
             "rationale": _unverified_rationale(creator, rubric),
             "source": "llm_unverified",
             "grounding": [],
@@ -334,7 +334,7 @@ def rank_candidates(
 
         fit = entry.get("fit")
         if fit not in VALID_FIT_LEVELS:
-            fit = "partial"
+            fit = "unknown"
 
         seen.add(entry_id)
         cleaned.append(_verify_entry(entry, by_id[entry_id], fit, rubric))

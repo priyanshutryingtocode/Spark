@@ -17,13 +17,12 @@ export const SIMILARITY_EXPLANATION =
   "Mean cosine similarity between the brief's embedding and each shortlisted "
   + "creator's. This is an embedding distance, not a fit score: it is useful for "
   + "comparing one brief against another, but it does not reliably rank creators "
-  + "within a single shortlist. Use the strong-fit count for that.";
+  + "within a single shortlist. Use the good-fit count for that.";
 
 /* Keyed by the union, so a new fit level fails to compile until it is labelled. */
 const fitLabels: Record<FitLevel, string> = {
-  strong: "Strong",
-  partial: "Partial",
-  weak: "Weak",
+  good: "Good fit",
+  weak: "Weak fit",
   unknown: "Unknown",
 };
 

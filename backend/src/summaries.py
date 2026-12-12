@@ -6,7 +6,7 @@ name and displayed under another.
 
 Every metric runs over the joined (ranked, candidate) pairs, never the raw ranked
 list: a stored run can hold a ranked entry whose candidate is gone, and counting
-those lets a run report "4/5 strong fits" out of four candidates.
+those lets a run report "4/5 good fits" out of four candidates.
 """
 
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ SIMILARITY_EXPLANATION = (
     "Mean cosine similarity between the brief's embedding and each shortlisted "
     "record's. This is an embedding distance, not a fit score: it is useful for "
     "comparing one brief against another, but it does not reliably rank records "
-    "within a single shortlist. Use the strong-fit count for that."
+    "within a single shortlist. Use the good-fit count for that."
 )
 
 
@@ -49,7 +49,9 @@ def _avg_match_pct(pairs: list[tuple[dict, dict]]) -> float:
 
 
 def _n_strong(pairs: list[tuple[dict, dict]]) -> int:
-    return sum(entry.get("fit") == "strong" for entry, _ in pairs)
+    # Preserve the stored/API key; legacy strong and partial labels both map
+    # into the new good-fit bucket.
+    return sum(entry.get("fit") in {"good", "strong", "partial"} for entry, _ in pairs)
 
 
 def _n_weak(pairs: list[tuple[dict, dict]]) -> int:
@@ -142,7 +144,7 @@ class SummarySpec:
 
 
 _QUALITY = SummaryCell(
-    key="n_results", label="Quality", caption="strong fits", primary=True,
+    key="n_results", label="Quality", caption="good fits", primary=True,
     display=lambda v: f'{v.get("n_strong", 0)}/{v.get("n_results", 0)}',
 )
 _SIMILARITY = SummaryCell(

@@ -611,7 +611,7 @@ def _run_case(client, case: dict, top_k: int, top_n: int, query_cache=None,
             }),
             "fallback_count": sum(1 for item in ranked if item.get("source") == "fallback"),
             "filled_count": sum(1 for item in ranked if item.get("source") == "filled"),
-            "strong_fit_count": sum(1 for item in ranked if item.get("fit") == "strong"),
+            "good_fit_count": sum(1 for item in ranked if item.get("fit") == "good"),
             "ranking_latency_ms": ranking_ms,
         })
     return result
@@ -751,7 +751,7 @@ def main() -> None:
             "ranking_measured": mean(item["ranking_fallback"] for item in report_results) == 0,
             "total_fallback_slots": sum(item["fallback_count"] for item in report_results),
             "total_filled_slots": sum(item["filled_count"] for item in report_results),
-            "mean_strong_fits_per_case": round(mean(item["strong_fit_count"] for item in report_results), 2),
+            "mean_good_fits_per_case": round(mean(item["good_fit_count"] for item in report_results), 2),
             "mean_ranking_latency_ms": round(mean(item["ranking_latency_ms"] for item in report_results), 1),
             "mean_recall_of_ceiling_at_n": round(mean(item["recall_of_ceiling_at_n"] for item in report_results), 3),
             "mean_ceiling_precision_at_n": round(mean(item["ceiling_precision_at_n"] for item in report_results), 3),
@@ -810,7 +810,7 @@ def main() -> None:
             "ranking_measured": summary["ranking_measured"],
             "mean_ranking_gain_at_n": summary["mean_ranking_gain_at_n"],
             "mean_recall_of_ceiling_at_n": summary["mean_recall_of_ceiling_at_n"],
-            "mean_strong_fits_per_case": summary["mean_strong_fits_per_case"],
+            "mean_good_fits_per_case": summary["mean_good_fits_per_case"],
             "ranking_fallback_rate": summary["ranking_fallback_rate"],
         })
     # Why the ranking metrics are absent, when they are. The headline is the

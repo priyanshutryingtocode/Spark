@@ -153,7 +153,7 @@ export function HistoryPage() {
                     <i />
                     {item.n_results} results
                     <i />
-                    {item.n_strong} strong
+                    {item.n_strong} good fits
                     {item.has_warnings && <b>Notes</b>}
                   </span>
                 </button>

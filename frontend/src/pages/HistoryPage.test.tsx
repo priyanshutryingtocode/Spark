@@ -28,7 +28,7 @@ const creatorRun: RunDetail = {
     audience_top_countries: [],
   }],
   ranked: [{
-    id: 1, creator_key: "TikTok:@a", rank: 1, fit: "strong", source: "llm",
+    id: 1, creator_key: "TikTok:@a", rank: 1, fit: "good", source: "llm",
     rationale: "", evidence: [], grounding: [], fallback_reason: "",
   }],
 };

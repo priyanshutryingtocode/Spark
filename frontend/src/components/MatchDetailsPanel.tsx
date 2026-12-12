@@ -5,8 +5,7 @@ import { CandidateAvatar, GroundingList, formatCount } from "./resultShared";
 import { MoreLikeThis } from "./MoreLikeThis";
 
 const fitLabel = {
-  strong: "Strong fit",
-  partial: "Partial fit",
+  good: "Good fit",
   weak: "Weak fit",
   unknown: "Fit not assessed",
 } as const;

@@ -1,4 +1,4 @@
-export type FitLevel = "strong" | "partial" | "weak" | "unknown";
+export type FitLevel = "good" | "weak" | "unknown";
 export type RankingSource = "llm" | "llm_unverified" | "filled" | "fallback";
 export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
 export type DatasetMode = "synthetic" | "real";

@@ -42,7 +42,7 @@ describe("SummaryMetrics", () => {
     render(<SummaryMetrics summary={{
       ...prospect,
       cells: [
-        { key: "n_results", label: "Quality", caption: "strong fits", value: "3/8", primary: true },
+        { key: "n_results", label: "Quality", caption: "good fits", value: "3/8", primary: true },
         { key: "median_headcount", label: "Median headcount", caption: "employees", value: "1K" },
       ],
     }} />);
@@ -73,7 +73,7 @@ describe("SummaryMetrics", () => {
     render(<SummaryMetrics summary={{
       ...creator,
       cells: [
-        { key: "n_results", label: "Quality", caption: "strong fits", value: "5/12", primary: true },
+        { key: "n_results", label: "Quality", caption: "good fits", value: "5/12", primary: true },
         {
           key: "avg_match_pct", label: "Avg similarity", caption: "cosine vs. brief",
           value: "63.4%", explanation: "An embedding distance, not a fit score.",
@@ -111,7 +111,7 @@ describe("SummaryMetrics", () => {
   it("does not render a toggle for a cell with no explanation", () => {
     render(<SummaryMetrics summary={{
       ...creator,
-      cells: [{ key: "n_results", label: "Quality", caption: "strong fits", value: "5/12", primary: true }],
+      cells: [{ key: "n_results", label: "Quality", caption: "good fits", value: "5/12", primary: true }],
     }} />);
     expect(screen.queryByRole("button")).toBeNull();
   });

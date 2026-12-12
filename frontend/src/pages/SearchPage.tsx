@@ -512,7 +512,7 @@ export function SearchPage() {
           </aside>
 
           <div className="run-workspace">
-            {job && <RunStatus job={job} isRunning={isRunning} />}
+            {job && !(job.status === "succeeded" && runDetail) && <RunStatus job={job} isRunning={isRunning} />}
             {(error || run.error) && (
               <ErrorNote
                 title={NOTE_TITLES.request}
@@ -565,7 +565,6 @@ export function SearchPage() {
                 )}
                 <div className="result-list-heading">
                   <div>
-                    <span className="eyebrow">Shortlist</span>
                     <h2>Ranked matches</h2>
                   </div>
                   <span>{runDetail.ranked.length} profiles</span>

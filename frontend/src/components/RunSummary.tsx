@@ -35,7 +35,7 @@ function cellsFor(summary: RunSummary): Cell[] {
     }));
   }
   const cells: Cell[] = [
-    { label: "Quality", value: `${summary.n_strong}/${summary.n_results}`, caption: "strong fits", primary: true },
+    { label: "Quality", value: `${summary.n_strong}/${summary.n_results}`, caption: "good fits", primary: true },
     { label: "Avg similarity", value: `${summary.avg_match_pct.toFixed(1)}%`, caption: "cosine vs. brief", explanation: SIMILARITY_EXPLANATION },
   ];
   if (summary.avg_engagement_pct != null) {

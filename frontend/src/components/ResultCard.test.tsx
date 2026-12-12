@@ -36,13 +36,13 @@ const company: ProspectSnapshot = {
 };
 
 const creatorEntry: RankedEntry = {
-  id: 1, creator_key: "TikTok:@a", rank: 1, fit: "strong", source: "llm",
+  id: 1, creator_key: "TikTok:@a", rank: 1, fit: "good", source: "llm",
   rationale: "Direct fit.", evidence: ["States a home-goods focus."],
   grounding: [{ field: "audience_age", quote: "25-34" }], fallback_reason: "",
 };
 
 const companyEntry: RankedEntry = {
-  id: 1, creator_key: "logistics:Acme", rank: 1, fit: "strong", source: "llm",
+  id: 1, creator_key: "logistics:Acme", rank: 1, fit: "good", source: "llm",
   rationale: "Logistics at the requested scale.",
   grounding: [{ field: "headcount", quote: "1200" }], fallback_reason: "",
 };
@@ -160,7 +160,7 @@ describe("the compact card", () => {
 
     expect(screen.getByText("@a")).toBeTruthy();
     expect(screen.getByText("A Person")).toBeTruthy();
-    expect(screen.getByText("Strong")).toBeTruthy();
+    expect(screen.getByText("Good fit")).toBeTruthy();
     expect(screen.getByText("Followers")).toBeTruthy();
     expect(screen.getByText("25K")).toBeTruthy();
     expect(screen.getByText("Engagement")).toBeTruthy();
@@ -264,7 +264,7 @@ describe("a company summary strip needs no client-side corpus branch", () => {
       <SummaryMetrics summary={{
         kind: "prospect",
         cells: [
-          { key: "n_results", label: "Quality", caption: "strong fits", value: "1/2", primary: true },
+          { key: "n_results", label: "Quality", caption: "good fits", value: "1/2", primary: true },
           { key: "median_headcount", label: "Median headcount", caption: "employees", value: "720" },
         ],
         n_results: 2, avg_match_pct: 70, n_strong: 1, n_weak: 0, median_headcount: 720,

@@ -8,7 +8,7 @@ from pydantic import AliasChoices, BaseModel, Field, model_validator
 
 from src import config
 
-FitLevel = Literal["strong", "partial", "weak", "unknown"]
+FitLevel = Literal["good", "weak", "unknown"]
 # `llm_unverified` is an LLM reason that survived with no citation the server
 # could confirm. The UI marks it so a reader knows the claim is unsupported.
 RankingSource = Literal["llm", "llm_unverified", "filled", "fallback"]

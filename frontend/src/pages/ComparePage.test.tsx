@@ -42,7 +42,7 @@ const snapshot = {
 };
 
 const entry = {
-  id: 1, creator_key: "Instagram:@a", rank: 1, fit: "strong", source: "llm",
+  id: 1, creator_key: "Instagram:@a", rank: 1, fit: "good", source: "llm",
   rationale: "Direct fit.", evidence: ["States a home-goods focus."],
   grounding: [{ field: "audience_age", quote: "25-34" }], fallback_reason: "",
 };
@@ -212,7 +212,7 @@ describe("ComparePage layout", () => {
 
     // The dropdown shows the goal; the line under it shows the size and the
     // quality, which is what decides whether the pair is worth comparing.
-    expect(screen.getAllByText("1 results · 1 strong")).toHaveLength(2);
+    expect(screen.getAllByText("1 results · 1 good")).toHaveLength(2);
   });
 
   it("shows the compact row by default and the full card on request", async () => {

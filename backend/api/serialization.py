@@ -243,9 +243,8 @@ def build_summary(
     DB record and was reimplementing this against dicts.
 
     Every count is taken over the joined set. The previous version counted
-    `n_strong`/`n_weak` over the whole ranked list while `n_results` counted
-    only joined candidates, so a run with a dangling ranked entry could report
-    "4/5 strong fits".
+    fit counts over the whole ranked list while `n_results` counted only joined
+    candidates, so a run with a dangling ranked entry could report "4/5 good fits".
     """
     values = spec.compute(candidates, ranked)
     cells = spec.render_cells(values)
@@ -347,7 +346,7 @@ def saved_match_response(record: dict) -> dict:
         dataset=record.get("dataset") or config.DATASET_MODE,
         brief=record["brief"],
         candidate=record["candidate"],
-        ranked=record["ranked"],
+        ranked=_normalize_ranked_fit(record["ranked"]),
         status=record["status"],
         note=record["note"],
         source_created_at=record["source_created_at"],
@@ -381,13 +380,13 @@ def summarize_record(record: dict, corpus: Corpus = CREATORS) -> dict:
     """
     spec = summary_spec(corpus.kind)
     stored = record.get("summary") or {}
-    if stored.get("cells") and stored.get("kind") == corpus.kind:
+    has_good_fit_copy = any(
+        cell.get("caption") == "good fits" for cell in stored.get("cells", [])
+    )
+    if stored.get("cells") and stored.get("kind") == corpus.kind and has_good_fit_copy:
         return stored
-    if all(key in stored for key in spec.keys):
-        hydrated = dict(stored)
-        hydrated["kind"] = corpus.kind
-        hydrated["cells"] = spec.render_cells(stored)
-        return hydrated
+    # Recompute legacy runs because their saved n_strong value omitted the old
+    # partial bucket. Normalized ranked entries merge both legacy labels.
     result = _normalize_result(record["result"])
     return build_summary(result["candidates"], result["ranked"], spec)
 
@@ -411,12 +410,20 @@ def _normalize_result(result: dict) -> dict:
         by_id[candidate["id"]] = candidate
     ranked = []
     for raw in result.get("ranked", []):
-        entry = dict(raw)
+        entry = _normalize_ranked_fit(raw)
         candidate = by_id.get(entry.get("id"))
         if candidate is not None:
             entry["creator_key"] = candidate["creator_key"]
         ranked.append(entry)
     return {"candidates": candidates, "ranked": ranked}
+
+
+def _normalize_ranked_fit(raw: dict) -> dict:
+    """Translate legacy persisted labels to the current fit vocabulary."""
+    entry = dict(raw)
+    if entry.get("fit") in {"strong", "partial"}:
+        entry["fit"] = "good"
+    return entry
 
 
 def candidate_key(candidate: dict) -> str:
@@ -436,6 +443,8 @@ def candidate_key(candidate: dict) -> str:
 
 
 def run_list_item(record: dict) -> RunListItem:
+    # The paginated run-list query intentionally selects only summary metadata,
+    # not the full result JSON. Keep this lightweight path independent of result.
     summary = record.get("summary") or {}
     return RunListItem(
         run_id=record["id"],
